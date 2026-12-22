@@ -1,0 +1,131 @@
+import { Link } from '@tanstack/react-router'
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, Layers, LockKeyhole, Play, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { lessons, type Lesson } from '@/lib/curriculum'
+import type { Progress } from '@/lib/progress'
+
+const badges = [
+  { title: 'First Steps', description: 'Complete your first lesson.', Icon: Star, tone: 'violet', earned: (progress: Progress) => progress.completed.length >= 1 },
+  { title: 'On a Roll', description: 'Practice or learn five days in a row.', Icon: Flame, tone: 'coral', earned: (progress: Progress) => progress.longestStreak >= 5 },
+  { title: 'Quiz Expert', description: 'Get every answer right in a quiz.', Icon: Target, tone: 'mint', earned: (progress: Progress) => progress.perfectQuiz },
+  { title: 'Korean Foundations', description: 'Finish all ten lessons.', Icon: BookOpen, tone: 'butter', earned: (progress: Progress) => progress.completed.length === lessons.length },
+  { title: 'Ten-Day Habit', description: 'Practice or learn ten days in a row.', Icon: Zap, tone: 'coral', earned: (progress: Progress) => progress.longestStreak >= 10 },
+] as const
+
+export function Dashboard({ progress, loading, onOpen }: { progress: Progress; loading: boolean; onOpen: (lesson: Lesson) => void }) {
+  const next = lessons.find((lesson) => !progress.completed.includes(lesson.id))
+  const activeLesson = next ?? lessons[0]
+  const nextNumber = lessons.indexOf(activeLesson) + 1
+  const earned = badges.filter((badge) => badge.earned(progress)).length
+  return (
+    <div className="study-grid">
+      <div className="study-main">
+        <section className="lesson-hero" aria-label={next ? 'Next lesson' : 'Review lessons'}>
+          <div className="hero-art" aria-hidden="true">
+            <img src="/.netlify/images?url=/img/seoul.jpg&w=900&fm=webp"
+              srcSet="/.netlify/images?url=/img/seoul.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/seoul.jpg&w=900&fm=webp 900w"
+              sizes="(max-width: 600px) 280px, 500px" width={1152} height={864} alt="" fetchPriority="high" />
+          </div>
+          <div className="hero-copy">
+            <span className="hero-tag"><Sparkles size={13} aria-hidden="true" />{next ? 'UP NEXT' : 'PATH COMPLETE'}</span>
+            <p className="hero-index">LESSON {String(nextNumber).padStart(2, '0')}</p>
+            <h2>{activeLesson.title}</h2>
+            <p className="hero-summary">{next ? activeLesson.summary : 'All ten lessons done. Go back to the basics anytime.'}</p>
+            <button className="button-primary" onClick={() => onOpen(activeLesson)}><Play size={15} fill="currentColor" aria-hidden="true" />{next ? 'Start lesson' : 'Review lesson'}<ArrowRight className="button-tail" size={17} aria-hidden="true" /></button>
+          </div>
+        </section>
+        <section className="path-section" aria-labelledby="path-title">
+          <div className="section-heading">
+            <div><h2 id="path-title">Learning path</h2><p>Start with Hangul and work up to everyday Korean.</p></div>
+            <span className="count-pill"><Layers size={14} aria-hidden="true" />{lessons.length} lessons</span>
+          </div>
+          <ol className="lesson-list">
+            {lessons.map((lesson, index) => {
+              const done = progress.completed.includes(lesson.id)
+              const current = lesson.id === next?.id
+              return <li key={lesson.id}>
+                <button type="button" className={`lesson-row${current ? ' is-next' : ''}`} onClick={() => onOpen(lesson)}>
+                  <span className={`lesson-glyph tone-${lesson.tone}`} aria-hidden="true">{lesson.glyph}</span>
+                  <span className="lesson-copy"><span className="lesson-number">LESSON {String(index + 1).padStart(2, '0')}</span><strong>{lesson.title}</strong><span className="lesson-summary">{lesson.summary}</span></span>
+                  <span className="lesson-time"><Clock3 size={14} aria-hidden="true" />{lesson.minutes} min</span>
+                  <span className={`row-action${done ? ' is-done' : ''}`}>
+                    {done ? <><Check size={17} aria-hidden="true" /><span className="sr-only">Completed</span></> : current ? <Play size={15} fill="currentColor" aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}
+                  </span>
+                </button>
+              </li>
+            })}
+          </ol>
+        </section>
+      </div>
+      <aside className="study-rail" aria-label="Your learning stats">
+        <ProgressCard progress={progress} loading={loading} />
+        <section className="side-card badges-card">
+          <div className="side-card-title"><span className="small-icon tone-butter"><Trophy size={19} aria-hidden="true" /></span><div><h2>Badge collection</h2><p>{earned} of {badges.length} earned</p></div></div>
+          <div className="badge-preview">
+            {badges.slice(0, 3).map(({ title, Icon, tone, earned }) => <div key={title} title={earned(progress) ? `${title}, earned` : `${title}, not yet earned`} className={`badge-coin tone-${tone}${earned(progress) ? '' : ' is-unearned'}`}><Icon size={21} aria-hidden="true" /></div>)}
+          </div>
+          <Link to="/" search={{ view: 'badges' }} className="text-link">View all badges <ArrowRight size={16} aria-hidden="true" /></Link>
+        </section>
+        <section className="side-callout"><span className="small-icon tone-violet"><Target size={19} aria-hidden="true" /></span><div><h2>Ready to practice?</h2><p>Try a quick quiz.</p></div><Link to="/" search={{ view: 'practice' }} aria-label="Go to practice" className="callout-link"><ArrowUpRight size={18} aria-hidden="true" /></Link></section>
+      </aside>
+    </div>
+  )
+}
+
+function ProgressCard({ progress, loading }: { progress: Progress; loading: boolean }) {
+  const percent = Math.round(progress.completed.length * 100 / lessons.length)
+  return (
+    <section className="side-card progress-card" aria-busy={loading}>
+      <div className="side-card-title"><span className="small-icon tone-violet"><CircleCheck size={19} aria-hidden="true" /></span><div><h2>Your progress</h2><p>Korean foundations</p></div></div>
+      <div className="progress-center">
+        <div className="progress-ring" role="progressbar" aria-label="Course completion" aria-valuenow={loading ? undefined : percent}>
+          <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" /><circle className="ring-value" cx="56" cy="56" r="48" pathLength="100" strokeDasharray={`${percent} 100`} strokeOpacity={percent ? 1 : 0} /></svg>
+          <div><strong>{loading ? '—' : `${percent}%`}</strong><span>COMPLETE</span></div>
+        </div>
+        <p><strong>{loading ? '—' : progress.completed.length} of {lessons.length}</strong> lessons completed</p>
+      </div>
+      <div className="stats-grid">
+        <div><span className="stat-icon tone-coral"><Flame size={16} aria-hidden="true" /></span><strong>{loading ? '—' : progress.streak}</strong><span>Day streak</span></div>
+        <div><span className="stat-icon tone-violet"><Zap size={16} aria-hidden="true" /></span><strong>{loading ? '—' : progress.xp}</strong><span>Total XP</span></div>
+      </div>
+    </section>
+  )
+}
+
+export function BadgeGallery({ progress }: { progress: Progress }) {
+  return <section className="badge-gallery" aria-label="All badges">
+    {badges.map(({ title, description, Icon, tone, earned }) => {
+      const unlocked = earned(progress)
+      return <article className="side-card gallery-badge" key={title}>
+        <span className={`badge-coin tone-${tone}${unlocked ? '' : ' is-unearned'}`}><Icon size={27} aria-hidden="true" /></span>
+        <h2>{title}</h2><p>{description}</p>
+        <span className={`count-pill${unlocked ? ' unlocked' : ''}`}>{unlocked ? <Check size={14} aria-hidden="true" /> : <LockKeyhole size={13} aria-hidden="true" />}{unlocked ? 'Earned' : 'Not yet earned'}</span>
+      </article>
+    })}
+  </section>
+}
+
+export function PracticeLibrary({ onStart, progress }: { onStart: (id: string) => void; progress: Progress }) {
+  return <div className="study-grid">
+    <div className="study-main">
+      <section className="practice-feature">
+        <span className="small-icon tone-violet"><Target size={21} aria-hidden="true" /></span>
+        <h2>Mixed review</h2><p>Ten questions, one from each lesson. A little bit of everything.</p>
+        <button className="button-primary" onClick={() => onStart('review')}>Start review <ArrowRight size={17} aria-hidden="true" /></button>
+      </section>
+      <section className="path-section" aria-labelledby="topic-title">
+        <div className="section-heading"><div><h2 id="topic-title">Practice by topic</h2><p>Three questions per lesson, with feedback as you go.</p></div></div>
+        <ol className="lesson-list">
+          {lessons.map((lesson) => <li key={lesson.id}><button className="lesson-row" onClick={() => onStart(lesson.id)}>
+            <span className={`lesson-glyph tone-${lesson.tone}`} aria-hidden="true">{lesson.glyph}</span>
+            <span className="lesson-copy"><strong>{lesson.title}</strong><span className="lesson-summary">{lesson.summary}</span></span>
+            <span className="row-action"><Play size={16} aria-hidden="true" /></span>
+          </button></li>)}
+        </ol>
+      </section>
+    </div>
+    <aside className="study-rail"><section className="side-card recent-card">
+      <div className="side-card-title"><span className="small-icon tone-violet"><Clock3 size={19} aria-hidden="true" /></span><div><h2>Recent practice</h2><p>Your latest quiz results</p></div></div>
+      {progress.attempts.length ? <ul>{progress.attempts.map(({ quizId, score, total }, index) => <li key={`${quizId}-${index}`}><span>{quizId === 'review' ? 'Mixed review' : lessons.find((lesson) => lesson.id === quizId)?.title}</span><strong>{score}/{total}</strong></li>)}</ul> : <p className="recent-empty">Finish a quiz to see your score here.</p>}
+    </section></aside>
+  </div>
+}
