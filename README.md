@@ -1,33 +1,84 @@
 # KoreaGo
 
-KoreaGo brings the original Java desktop Korean learner into the browser. Ten beginner lessons cover Hangul, greetings, counting, colors, food, family, days, verbs, adjectives and questions. Each lesson has key words with romanization, a tip, and an illustrated lesson card. Learners practice by topic, take a mixed review or the 20-question final test, and track lesson completion, XP, streaks and badges.
+[![Deploy to GitHub Pages](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml/badge.svg)](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml)
 
-**Live site:** https://majorfrieza.github.io/koreago-web/
+A friendly way to start learning Korean in the browser. Ten short lessons go from your first Hangul letter to asking simple questions. Each lesson has key words with romanization, a tip and an illustrated lesson card. Learners practice with quizzes and a 20-question final test, and collect XP, streaks and badges along the way.
 
-## Run locally
+KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app](https://github.com/MajorFrieza/Language-Learning-app).
+
+**[Open the live site](https://majorfrieza.github.io/koreago-web/)**. No sign-up is needed: progress saves in your browser.
+
+![A tour of the app: the classroom dashboard, opening the Colors lesson and scrolling through its words and illustrated lesson card, marking it complete, answering the lesson quiz, starting the final test, the badges page, and back to the updated dashboard](docs/demo.webp)
+
+<sub>Recorded at 1920 × 1080. [Download the MP4](docs/demo.mp4).</sub>
+
+**Contents:** [Screenshots](#screenshots) · [Features](#features) · [Technology stack](#technology-stack) · [Local setup](#local-setup) · [Project layout](#project-layout) · [Technical decisions](#technical-decisions) · [Credits](#credits)
+
+## Screenshots
+
+Taken from the live site with some sample progress. Select an image to see it at full size.
+
+**On a phone.** The sidebar becomes tabs at the top, and every screen fits a small display.
+
+![Five phone screenshots: the classroom dashboard, a lesson's key words, the practice page, a quiz question with feedback, and the badges page](docs/screenshots/phones.webp)
+
+**Classroom.** The next lesson, the learning path, your progress, streak and XP, and your badges.
+
+![Classroom dashboard with the next lesson, Food & dining, a learning path with four lessons completed, a 40% progress ring, a 4-day streak, 105 XP and a badge preview](docs/screenshots/learn.webp)
+
+| ![Food & dining lesson dialog with a tip about 주세요 and a list of key words with romanization and meanings](docs/screenshots/lesson.webp) | ![The same lesson scrolled down to its illustrated lesson card of Korean foods and restaurant phrases](docs/screenshots/lesson-card.webp) |
+| :-- | :-- |
+| **Lesson.** A tip, then the key words with romanization and meaning. | **Lesson card.** The illustrated card from the desktop app, which opens at full size. |
+| ![Practice page with a mixed review, the final test, recent quiz scores and practice by topic](docs/screenshots/practice.webp) | ![Final test question “What sound does ㅏ make?” answered correctly, with feedback](docs/screenshots/quiz.webp) |
+| **Practice.** A mixed review, the final test, and a quiz for each lesson. | **Quiz.** Instant feedback with a short explanation after each answer. |
+| ![Final test result: 19 of 20 correct, Outstanding, Gold star 95% and 95 XP earned](docs/screenshots/result.webp) | ![Badges page with six badges, earned and not yet earned, and a Start over card](docs/screenshots/badges.webp) |
+| **Results.** A score, feedback and a Gold, Silver or Bronze star. | **Badges.** Six milestones, and an option to reset your progress. |
+
+## Features
+
+- **Ten beginner lessons:** Hangul, greetings, numbers 1–10, colors, food and dining, family, days of the week, everyday verbs, adjectives, and question words. That's 99 words and phrases in all.
+- **Lesson content:** every word comes with Hangul, romanization and an English meaning, plus a "Good to know" tip and an illustrated lesson card.
+- **Quizzes by topic:** three questions per lesson, with multiple choice, true or false, and typed answers. Typed answers accept Hangul or romanization.
+- **Mixed review:** ten questions, one from each lesson.
+- **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
+- **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and six badges, including a Gold Star for 80% or more on the final test.
+- **No account needed:** progress saves in the browser and stays in sync across open tabs. Learners can reset it from the Badges page.
+- **Works everywhere:** a responsive layout for phones, tablets and desktops, keyboard navigation and screen reader labels.
+
+## Technology stack
+
+| Area | Tools |
+| --- | --- |
+| App | React 19, TypeScript |
+| Build | Vite |
+| Routing | TanStack Router |
+| Styling | CSS with Tailwind CSS, Radix UI dialog, Lucide icons |
+| Fonts | Outfit, DM Sans, Noto Sans KR |
+| Saved progress | Browser `localStorage` |
+| Tests and checks | Vitest, Testing Library, ESLint |
+| Hosting | GitHub Pages, deployed with GitHub Actions |
+
+## Local setup
 
 You need Node 22.13 or newer and [pnpm](https://pnpm.io).
 
 ```sh
+git clone https://github.com/MajorFrieza/koreago-web.git
+cd koreago-web
 pnpm install
 pnpm dev        # http://localhost:3000
 ```
 
-Other scripts:
-
 | Command | What it does |
 | --- | --- |
-| `pnpm test` | Run the tests (Vitest) |
+| `pnpm dev` | Start the app at http://localhost:3000 |
+| `pnpm test` | Run the tests |
 | `pnpm lint` | Check the code with ESLint |
 | `pnpm typecheck` | Check types with TypeScript |
 | `pnpm build` | Build the static site into `dist/` |
 | `pnpm preview` | Serve the built site at http://localhost:3000/koreago-web/ |
 
-## How it works
-
-- **React + Vite** single-page app, with **TanStack Router** for the `?view=` tabs.
-- **Progress is saved in the browser** (`localStorage`). There is no account or server, so progress stays on that device and browser. Learners can reset it from the Badges page.
-- **Deploys to GitHub Pages** through [.github/workflows/deploy.yml](.github/workflows/deploy.yml) on every push to `main`. The workflow lints, tests, builds and publishes.
+Every push to `main` runs [the deploy workflow](.github/workflows/deploy.yml): it lints, tests, builds and publishes to GitHub Pages.
 
 ## Project layout
 
@@ -41,10 +92,17 @@ src/
   lib/curriculum.ts     Lessons, words, quiz questions and the final test
   lib/progress.ts       Saved progress, streaks, XP and score feedback
 public/img/lessons/     Illustrated lesson cards from the desktop app
+docs/                   README screenshots and demo
 ```
 
 To add or edit lesson content, change `src/lib/curriculum.ts`.
 
+## Technical decisions
+
+- **No server or database.** Everything runs in the browser, so the site is free to host on GitHub Pages and has nothing to maintain. The trade-off is that progress stays on one device and browser.
+- **Content lives in one typed file.** All lessons and questions are in `curriculum.ts`. The tests check that every answer is one of its choices, that every lesson has an image and that no word appears twice in a lesson.
+- **Light images.** The desktop app's lesson cards were about 3 MB each; they're resized to WebP at about 150 KB each and load only when a lesson opens.
+
 ## Credits
 
-Based on the KoreaGo Java desktop app by Group 3 Benny Java (Hafizh Armansyah, Faqrulrazi, Macallister Anak Alias).
+Based on the KoreaGo Java desktop app by Group 3 Benny Java: Hafizh Armansyah, Faqrulrazi and Macallister Anak Alias.
