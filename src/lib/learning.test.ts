@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { finalTest, getQuestions, isCorrect, lessons } from './curriculum'
-import { getFeedback, getStreaks, readProgress, resetProgress, saveLesson, saveQuiz, storageKey } from './progress'
+import { getEncouragement, getFeedback, getStreaks, readProgress, resetProgress, saveLesson, saveQuiz, storageKey } from './progress'
 
 describe('KoreaGo quizzes', () => {
   it('provides one question per lesson in the mixed review', () => {
@@ -80,5 +80,12 @@ describe('KoreaGo saved progress', () => {
     expect(getFeedback(12, 20).star).toBe('Silver star')
     expect(getFeedback(8, 20).star).toBe('Bronze star')
     expect(getFeedback(0, 20).message).toBe('Don’t give up!')
+  })
+
+  it('matches the encouragement to the score', () => {
+    expect(getEncouragement(20, 20)).toBe('Perfect score. Nicely done!')
+    expect(getEncouragement(19, 20)).toBe('So close to perfect!')
+    expect(getEncouragement(10, 20)).toMatch(/getting there/)
+    expect(getEncouragement(2, 20)).toMatch(/Keep practicing/)
   })
 })

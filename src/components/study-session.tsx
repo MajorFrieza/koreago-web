@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
-import { getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
+import { getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
 
 export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSave, onPractice }: {
   lesson: Lesson; completed: boolean; onClose: () => void; onRestoreFocus: () => void; onSave: (next: Progress) => void; onPractice: () => void
@@ -101,7 +101,7 @@ export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; on
     {saved ? <section className="quiz-card quiz-result">
       <span className={`badge-coin tone-${feedback.tone}`}><Trophy size={29} aria-hidden="true" /></span>
       <span className="eyebrow">{title?.toUpperCase()} COMPLETE</span><h1 ref={heading} tabIndex={-1}>{score} of {questions.length} correct</h1>
-      <p><strong>{feedback.message}</strong> {score === questions.length ? 'Perfect score. Nicely done!' : 'Every answer is a chance to learn. Keep practicing!'}</p>
+      <p><strong>{feedback.message}</strong> {getEncouragement(score, questions.length)}</p>
       <div className="result-pills"><strong className="count-pill">{feedback.star} · {Math.round(score * 100 / questions.length)}%</strong><strong className="count-pill">+{score * 5} XP earned</strong></div>
       <button className="button-primary" onClick={onExit}>Back to practice <ArrowRight size={17} aria-hidden="true" /></button>
     </section> : <section className="quiz-card">

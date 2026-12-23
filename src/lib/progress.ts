@@ -104,6 +104,15 @@ export function resetProgress(): Progress {
 
 /* ---------- Score feedback (from the original Java GameSystem) ---------- */
 
+/** A short line shown after the feedback message, matched to how well the learner did. */
+export function getEncouragement(score: number, total: number) {
+  const percent = total ? (score * 100) / total : 0
+  if (score === total) return 'Perfect score. Nicely done!'
+  if (percent >= 80) return 'So close to perfect!'
+  if (percent >= 40) return 'You’re getting there. Review the ones you missed and try again.'
+  return 'Every answer is a chance to learn. Keep practicing!'
+}
+
 export function getFeedback(score: number, total: number) {
   const percent = total ? (score * 100) / total : 0
   if (percent >= 80) return { message: 'Outstanding!', star: 'Gold star', tone: 'butter' } as const

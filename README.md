@@ -31,7 +31,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 | **Lesson.** A tip, then the key words with romanization and meaning. | **Lesson card.** The illustrated card from the desktop app, which opens at full size. |
 | ![Practice page with a mixed review, the final test, recent quiz scores and practice by topic](docs/screenshots/practice.webp) | ![Final test question “What sound does ㅏ make?” answered correctly, with feedback](docs/screenshots/quiz.webp) |
 | **Practice.** A mixed review, the final test, and a quiz for each lesson. | **Quiz.** Instant feedback with a short explanation after each answer. |
-| ![Final test result: 19 of 20 correct, Outstanding, Gold star 95% and 95 XP earned](docs/screenshots/result.webp) | ![Badges page with six badges, earned and not yet earned, and a Start over card](docs/screenshots/badges.webp) |
+| ![Final test result: 19 of 20 correct, “Outstanding! So close to perfect!”, Gold star 95% and 95 XP earned](docs/screenshots/result.webp) | ![Badges page with six badges, earned and not yet earned, and a Start over card](docs/screenshots/badges.webp) |
 | **Results.** A score, feedback and a Gold, Silver or Bronze star. | **Badges.** Six milestones, and an option to reset your progress. |
 
 ## Features
