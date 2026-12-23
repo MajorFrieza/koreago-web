@@ -1,17 +1,21 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, Layers, LockKeyhole, Play, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
-import { lessons, type Lesson } from '@/lib/curriculum'
-import type { Progress } from '@/lib/progress'
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Layers, LockKeyhole, Play, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { useState } from 'react'
+import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
+import { resetProgress, type Progress } from '@/lib/progress'
+
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
 const badges = [
   { title: 'First Steps', description: 'Complete your first lesson.', Icon: Star, tone: 'violet', earned: (progress: Progress) => progress.completed.length >= 1 },
   { title: 'On a Roll', description: 'Practice or learn five days in a row.', Icon: Flame, tone: 'coral', earned: (progress: Progress) => progress.longestStreak >= 5 },
   { title: 'Quiz Expert', description: 'Get every answer right in a quiz.', Icon: Target, tone: 'mint', earned: (progress: Progress) => progress.perfectQuiz },
-  { title: 'Korean Foundations', description: 'Finish all ten lessons.', Icon: BookOpen, tone: 'butter', earned: (progress: Progress) => progress.completed.length === lessons.length },
+  { title: 'Korean Foundations', description: `Finish all ${lessons.length} lessons.`, Icon: BookOpen, tone: 'butter', earned: (progress: Progress) => progress.completed.length === lessons.length },
   { title: 'Ten-Day Habit', description: 'Practice or learn ten days in a row.', Icon: Zap, tone: 'coral', earned: (progress: Progress) => progress.longestStreak >= 10 },
+  { title: 'Gold Star', description: 'Score 80% or more on the final test.', Icon: Award, tone: 'mint', earned: (progress: Progress) => progress.bestFinalPercent >= 80 },
 ] as const
 
-export function Dashboard({ progress, loading, onOpen }: { progress: Progress; loading: boolean; onOpen: (lesson: Lesson) => void }) {
+export function Dashboard({ progress, onOpen }: { progress: Progress; onOpen: (lesson: Lesson) => void }) {
   const next = lessons.find((lesson) => !progress.completed.includes(lesson.id))
   const activeLesson = next ?? lessons[0]
   const nextNumber = lessons.indexOf(activeLesson) + 1
@@ -21,15 +25,15 @@ export function Dashboard({ progress, loading, onOpen }: { progress: Progress; l
       <div className="study-main">
         <section className="lesson-hero" aria-label={next ? 'Next lesson' : 'Review lessons'}>
           <div className="hero-art" aria-hidden="true">
-            <img src="/.netlify/images?url=/img/seoul.jpg&w=900&fm=webp"
-              srcSet="/.netlify/images?url=/img/seoul.jpg&w=480&fm=webp 480w, /.netlify/images?url=/img/seoul.jpg&w=900&fm=webp 900w"
+            <img src={asset('img/seoul-900.webp')}
+              srcSet={`${asset('img/seoul-480.webp')} 480w, ${asset('img/seoul-900.webp')} 900w`}
               sizes="(max-width: 600px) 280px, 500px" width={1152} height={864} alt="" fetchPriority="high" />
           </div>
           <div className="hero-copy">
             <span className="hero-tag"><Sparkles size={13} aria-hidden="true" />{next ? 'UP NEXT' : 'PATH COMPLETE'}</span>
             <p className="hero-index">LESSON {String(nextNumber).padStart(2, '0')}</p>
             <h2>{activeLesson.title}</h2>
-            <p className="hero-summary">{next ? activeLesson.summary : 'All ten lessons done. Go back to the basics anytime.'}</p>
+            <p className="hero-summary">{next ? activeLesson.summary : 'All lessons done. Ready for the final test?'}</p>
             <button className="button-primary" onClick={() => onOpen(activeLesson)}><Play size={15} fill="currentColor" aria-hidden="true" />{next ? 'Start lesson' : 'Review lesson'}<ArrowRight className="button-tail" size={17} aria-hidden="true" /></button>
           </div>
         </section>
@@ -57,7 +61,7 @@ export function Dashboard({ progress, loading, onOpen }: { progress: Progress; l
         </section>
       </div>
       <aside className="study-rail" aria-label="Your learning stats">
-        <ProgressCard progress={progress} loading={loading} />
+        <ProgressCard progress={progress} />
         <section className="side-card badges-card">
           <div className="side-card-title"><span className="small-icon tone-butter"><Trophy size={19} aria-hidden="true" /></span><div><h2>Badge collection</h2><p>{earned} of {badges.length} earned</p></div></div>
           <div className="badge-preview">
@@ -71,28 +75,30 @@ export function Dashboard({ progress, loading, onOpen }: { progress: Progress; l
   )
 }
 
-function ProgressCard({ progress, loading }: { progress: Progress; loading: boolean }) {
+function ProgressCard({ progress }: { progress: Progress }) {
   const percent = Math.round(progress.completed.length * 100 / lessons.length)
   return (
-    <section className="side-card progress-card" aria-busy={loading}>
+    <section className="side-card progress-card">
       <div className="side-card-title"><span className="small-icon tone-violet"><CircleCheck size={19} aria-hidden="true" /></span><div><h2>Your progress</h2><p>Korean foundations</p></div></div>
       <div className="progress-center">
-        <div className="progress-ring" role="progressbar" aria-label="Course completion" aria-valuenow={loading ? undefined : percent}>
+        <div className="progress-ring" role="progressbar" aria-label="Course completion" aria-valuenow={percent}>
           <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" /><circle className="ring-value" cx="56" cy="56" r="48" pathLength="100" strokeDasharray={`${percent} 100`} strokeOpacity={percent ? 1 : 0} /></svg>
-          <div><strong>{loading ? '—' : `${percent}%`}</strong><span>COMPLETE</span></div>
+          <div><strong>{percent}%</strong><span>COMPLETE</span></div>
         </div>
-        <p><strong>{loading ? '—' : progress.completed.length} of {lessons.length}</strong> lessons completed</p>
+        <p><strong>{progress.completed.length} of {lessons.length}</strong> lessons completed</p>
       </div>
       <div className="stats-grid">
-        <div><span className="stat-icon tone-coral"><Flame size={16} aria-hidden="true" /></span><strong>{loading ? '—' : progress.streak}</strong><span>Day streak</span></div>
-        <div><span className="stat-icon tone-violet"><Zap size={16} aria-hidden="true" /></span><strong>{loading ? '—' : progress.xp}</strong><span>Total XP</span></div>
+        <div><span className="stat-icon tone-coral"><Flame size={16} aria-hidden="true" /></span><strong>{progress.streak}</strong><span>Day streak</span></div>
+        <div><span className="stat-icon tone-violet"><Zap size={16} aria-hidden="true" /></span><strong>{progress.xp}</strong><span>Total XP</span></div>
       </div>
     </section>
   )
 }
 
-export function BadgeGallery({ progress }: { progress: Progress }) {
-  return <section className="badge-gallery" aria-label="All badges">
+export function BadgeGallery({ progress, onReset }: { progress: Progress; onReset: (next: Progress) => void }) {
+  const [confirming, setConfirming] = useState(false)
+  return <>
+  <section className="badge-gallery" aria-label="All badges">
     {badges.map(({ title, description, Icon, tone, earned }) => {
       const unlocked = earned(progress)
       return <article className="side-card gallery-badge" key={title}>
@@ -102,6 +108,15 @@ export function BadgeGallery({ progress }: { progress: Progress }) {
       </article>
     })}
   </section>
+  <section className="reset-card" aria-labelledby="reset-title">
+    <div><h2 id="reset-title">Start over</h2><p>Your progress is saved in this browser only. Clearing your browser data also removes it.</p></div>
+    {confirming
+      ? <div className="reset-actions"><span role="status">Erase all lessons, quiz scores and badges?</span>
+        <button className="button-secondary" onClick={() => setConfirming(false)}>Keep my progress</button>
+        <button className="button-danger" onClick={() => { onReset(resetProgress()); setConfirming(false) }}>Yes, reset</button></div>
+      : <button className="button-secondary" onClick={() => setConfirming(true)}><RotateCcw size={15} aria-hidden="true" /> Reset progress</button>}
+  </section>
+  </>
 }
 
 export function PracticeLibrary({ onStart, progress }: { onStart: (id: string) => void; progress: Progress }) {
@@ -111,6 +126,14 @@ export function PracticeLibrary({ onStart, progress }: { onStart: (id: string) =
         <span className="small-icon tone-violet"><Target size={21} aria-hidden="true" /></span>
         <h2>Mixed review</h2><p>Ten questions, one from each lesson. A little bit of everything.</p>
         <button className="button-primary" onClick={() => onStart('review')}>Start review <ArrowRight size={17} aria-hidden="true" /></button>
+      </section>
+      <section className="practice-feature is-final">
+        <span className="small-icon tone-butter"><GraduationCap size={21} aria-hidden="true" /></span>
+        <h2>Final test</h2><p>{finalTest.length} questions across every lesson: multiple choice, true or false, and typed answers. Score 80% or more for a gold star.</p>
+        <div className="final-meta">
+          <button className="button-primary" onClick={() => onStart('final')}>Take the test <ArrowRight size={17} aria-hidden="true" /></button>
+          {progress.bestFinalPercent > 0 && <span className="count-pill"><Trophy size={14} aria-hidden="true" />Best score: {progress.bestFinalPercent}%</span>}
+        </div>
       </section>
       <section className="path-section" aria-labelledby="topic-title">
         <div className="section-heading"><div><h2 id="topic-title">Practice by topic</h2><p>Three questions per lesson, with feedback as you go.</p></div></div>
@@ -125,7 +148,7 @@ export function PracticeLibrary({ onStart, progress }: { onStart: (id: string) =
     </div>
     <aside className="study-rail"><section className="side-card recent-card">
       <div className="side-card-title"><span className="small-icon tone-violet"><Clock3 size={19} aria-hidden="true" /></span><div><h2>Recent practice</h2><p>Your latest quiz results</p></div></div>
-      {progress.attempts.length ? <ul>{progress.attempts.map(({ quizId, score, total }, index) => <li key={`${quizId}-${index}`}><span>{quizId === 'review' ? 'Mixed review' : lessons.find((lesson) => lesson.id === quizId)?.title}</span><strong>{score}/{total}</strong></li>)}</ul> : <p className="recent-empty">Finish a quiz to see your score here.</p>}
+      {progress.attempts.length ? <ul>{progress.attempts.map(({ quizId, score, total }, index) => <li key={`${quizId}-${index}`}><span>{quizTitles[quizId] ?? quizId}</span><strong>{score}/{total}</strong></li>)}</ul> : <p className="recent-empty">Finish a quiz to see your score here.</p>}
     </section></aside>
   </div>
 }

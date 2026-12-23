@@ -1,19 +1,50 @@
 # KoreaGo
 
-KoreaGo brings the original Java desktop learner into the browser. Its ten beginner lessons cover Hangul, greetings, counting, and the vocabulary needed for everyday exchanges. Learners can practice by topic or take a mixed review, then track lesson completion, quiz scores, XP, streaks, and badges.
+KoreaGo brings the original Java desktop Korean learner into the browser. Ten beginner lessons cover Hangul, greetings, counting, colors, food, family, days, verbs, adjectives and questions. Each lesson has key words with romanization, a tip, and an illustrated lesson card. Learners practice by topic, take a mixed review or the 20-question final test, and track lesson completion, XP, streaks and badges.
+
+**Live site:** https://majorfrieza.github.io/koreago-web/
 
 ## Run locally
 
-Use Node 22.13 or newer, pnpm, and the Netlify CLI. To work with saved progress, use the CLI linked to the Netlify project:
+You need Node 22.13 or newer and [pnpm](https://pnpm.io).
 
 ```sh
 pnpm install
-netlify link
-netlify dev --port 8889
+pnpm dev        # http://localhost:3000
 ```
 
-Open `localhost:8889`. `pnpm dev` also serves the UI without Netlify’s local platform integrations. `pnpm test` runs the test suite.
+Other scripts:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm test` | Run the tests (Vitest) |
+| `pnpm lint` | Check the code with ESLint |
+| `pnpm typecheck` | Check types with TypeScript |
+| `pnpm build` | Build the static site into `dist/` |
+| `pnpm preview` | Serve the built site at http://localhost:3000/koreago-web/ |
 
 ## How it works
 
-TanStack Start and React render the classroom. Validated server functions use Drizzle and Netlify Database to store progress. There is no sign-in: saved progress is associated with a cookie in the current browser and does not sync between browsers. The app does not import progress from the desktop version. Netlify Image CDN serves the illustrated Seoul artwork.
+- **React + Vite** single-page app, with **TanStack Router** for the `?view=` tabs.
+- **Progress is saved in the browser** (`localStorage`). There is no account or server, so progress stays on that device and browser. Learners can reset it from the Badges page.
+- **Deploys to GitHub Pages** through [.github/workflows/deploy.yml](.github/workflows/deploy.yml) on every push to `main`. The workflow lints, tests, builds and publishes.
+
+## Project layout
+
+```
+src/
+  main.tsx              App entry
+  router.tsx            Routes
+  home.tsx              Classroom page (Learn / Practice / Badges)
+  classroom.css         Classroom styles
+  components/           Dashboard, lesson dialog, quiz, error pages
+  lib/curriculum.ts     Lessons, words, quiz questions and the final test
+  lib/progress.ts       Saved progress, streaks, XP and score feedback
+public/img/lessons/     Illustrated lesson cards from the desktop app
+```
+
+To add or edit lesson content, change `src/lib/curriculum.ts`.
+
+## Credits
+
+Based on the KoreaGo Java desktop app by Group 3 Benny Java (Hafizh Armansyah, Faqrulrazi, Macallister Anak Alias).

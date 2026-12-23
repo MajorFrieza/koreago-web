@@ -12,6 +12,8 @@ export type Lesson = {
   glyph: string
   tone: string
   tip: string
+  /** Illustrated lesson card from the original desktop app, in public/img/lessons/. */
+  image: string
   words: Word[]
   questions: Question[]
 }
@@ -19,8 +21,9 @@ export type Lesson = {
 export const lessons: Lesson[] = [
   {
     id: 'hangul', title: 'Meet Hangul', summary: 'Get to know the Korean alphabet.', minutes: 5, glyph: '한', tone: 'violet',
-    tip: 'Korean letters fit together in syllable blocks. Put ㄱ (g/k) next to ㅏ (a) and you get 가 (ga). Read the letters inside each block together.',
-    words: [['ㄱ', 'g / k', 'A consonant'], ['ㄴ', 'n', 'A consonant'], ['ㅏ', 'a', 'A vowel'], ['ㅗ', 'o', 'A vowel'], ['가', 'ga', 'ㄱ + ㅏ'], ['나', 'na', 'ㄴ + ㅏ']],
+    tip: 'Hangul was created in 1443 by King Sejong the Great, and it is phonetic, so you can learn it quickly. Letters fit together in syllable blocks. Put ㄱ (g/k) next to ㅏ (a) and you get 가 (ga). Read the letters inside each block together.',
+    image: 'img/lessons/hangul.webp',
+    words: [['ㄱ', 'g / k', 'A consonant'], ['ㄴ', 'n', 'A consonant'], ['ㄷ', 'd', 'A consonant, as in “dog”'], ['ㅁ', 'm', 'A consonant, as in “man”'], ['ㅂ', 'b', 'A consonant, as in “box”'], ['ㅏ', 'a', 'A vowel, as in “father”'], ['ㅓ', 'eo', 'A vowel, as in “up”'], ['ㅗ', 'o', 'A vowel, as in “no”'], ['ㅜ', 'u', 'A vowel, as in “moon”'], ['ㅣ', 'i', 'A vowel, as in “feet”'], ['가', 'ga', 'ㄱ + ㅏ'], ['나', 'na', 'ㄴ + ㅏ']],
     questions: [
       { prompt: 'What is the Korean alphabet called?', choices: ['Hangul', 'Hanja', 'Kanji'], correct: 'Hangul', note: 'Hangul (한글) is the name of the Korean alphabet.' },
       { prompt: 'Which letter makes the sound “n”?', choices: ['ㄱ', 'ㅏ', 'ㄴ'], correct: 'ㄴ', note: 'ㄴ makes the “n” sound, as in 나 (na).' },
@@ -30,7 +33,8 @@ export const lessons: Lesson[] = [
   {
     id: 'greetings', title: 'First greetings', summary: 'Say hello, thank you, and goodbye.', minutes: 6, glyph: '안녕', tone: 'coral',
     tip: 'Start with 안녕하세요 when meeting someone. The short 안녕 is casual, so save it for friends and people who have invited you to speak casually.',
-    words: [['안녕하세요', 'annyeonghaseyo', 'Hello (polite)'], ['안녕', 'annyeong', 'Hi / bye (casual)'], ['감사합니다', 'gamsahamnida', 'Thank you'], ['안녕히 가세요', 'annyeonghi gaseyo', 'Goodbye (to someone leaving)'], ['안녕히 계세요', 'annyeonghi gyeseyo', 'Goodbye (to someone staying)']],
+    image: 'img/lessons/greetings.webp',
+    words: [['안녕하세요', 'annyeonghaseyo', 'Hello (polite)'], ['안녕', 'annyeong', 'Hi / bye (casual)'], ['감사합니다', 'gamsahamnida', 'Thank you'], ['죄송합니다', 'joesonghamnida', 'I’m sorry (formal)'], ['안녕히 가세요', 'annyeonghi gaseyo', 'Goodbye (to someone leaving)'], ['안녕히 계세요', 'annyeonghi gyeseyo', 'Goodbye (to someone staying)']],
     questions: [
       { prompt: 'How do you greet someone politely?', choices: ['안녕히 가세요', '안녕하세요', '감사합니다'], correct: '안녕하세요', note: '안녕하세요 is a polite everyday way to say hello.' },
       { prompt: 'What does 감사합니다 mean?', choices: ['Hello', 'Goodbye', 'Thank you'], correct: 'Thank you', note: '감사합니다 expresses thanks politely.' },
@@ -40,6 +44,7 @@ export const lessons: Lesson[] = [
   {
     id: 'numbers', title: 'Numbers 1–10', summary: 'Count to ten in native Korean.', minutes: 7, glyph: '123', tone: 'mint',
     tip: 'Korean has two number systems. Start with native Korean numbers, which you’ll hear when counting objects. Some forms shorten before a counter, such as 하나 → 한.',
+    image: 'img/lessons/numbers.webp',
     words: [['하나', 'hana', 'One'], ['둘', 'dul', 'Two'], ['셋', 'set', 'Three'], ['넷', 'net', 'Four'], ['다섯', 'daseot', 'Five'], ['여섯', 'yeoseot', 'Six'], ['일곱', 'ilgop', 'Seven'], ['여덟', 'yeodeol', 'Eight'], ['아홉', 'ahop', 'Nine'], ['열', 'yeol', 'Ten']],
     questions: [
       { prompt: 'What number is 다섯?', choices: ['Six', 'Four', 'Five'], correct: 'Five', note: 'Count 하나, 둘, 셋, 넷, 다섯.' },
@@ -50,7 +55,8 @@ export const lessons: Lesson[] = [
   {
     id: 'colors', title: 'Colors around you', summary: 'Describe things with everyday colors.', minutes: 5, glyph: '색', tone: 'butter',
     tip: '색 means “color.” When describing an object, try putting the color first: 파란색 가방 is a blue bag.',
-    words: [['빨간색', 'ppalgansaek', 'Red'], ['파란색', 'paransaek', 'Blue'], ['노란색', 'noransaek', 'Yellow'], ['초록색', 'choroksaek', 'Green'], ['하얀색', 'hayansaek', 'White'], ['검은색', 'geomeunsaek', 'Black']],
+    image: 'img/lessons/colors.webp',
+    words: [['빨간색', 'ppalgansaek', 'Red'], ['파란색', 'paransaek', 'Blue'], ['노란색', 'noransaek', 'Yellow'], ['초록색', 'choroksaek', 'Green'], ['하얀색', 'hayansaek', 'White'], ['검은색', 'geomeunsaek', 'Black'], ['주황색', 'juhwangsaek', 'Orange'], ['보라색', 'borasaek', 'Purple'], ['분홍색', 'bunhongsaek', 'Pink'], ['갈색', 'galsaek', 'Brown']],
     questions: [
       { prompt: 'What color is 파란색?', choices: ['Yellow', 'Blue', 'Green'], correct: 'Blue', note: '파란색 is blue; 노란색 is yellow.' },
       { prompt: '하얀색 means black.', choices: ['True', 'False'], correct: 'False', note: '하얀색 is white. 검은색 is black.' },
@@ -60,7 +66,8 @@ export const lessons: Lesson[] = [
   {
     id: 'food', title: 'Food & dining', summary: 'Try words and phrases for ordering a meal.', minutes: 8, glyph: '밥', tone: 'coral',
     tip: 'To ask for something politely, put the item before 주세요. For example: 물 주세요 means “Water, please.”',
-    words: [['밥', 'bap', 'Cooked rice / meal'], ['물', 'mul', 'Water'], ['김치', 'gimchi', 'Kimchi'], ['비빔밥', 'bibimbap', 'Mixed rice bowl'], ['주세요', 'juseyo', 'Please give me'], ['잘 먹겠습니다', 'jal meokgetseumnida', 'A polite phrase before eating']],
+    image: 'img/lessons/food.webp',
+    words: [['밥', 'bap', 'Cooked rice / meal'], ['물', 'mul', 'Water'], ['김치', 'gimchi', 'Kimchi'], ['비빔밥', 'bibimbap', 'Mixed rice bowl'], ['불고기', 'bulgogi', 'Marinated grilled beef'], ['라면', 'ramyeon', 'Instant noodles'], ['주세요', 'juseyo', 'Please give me'], ['주문할게요', 'jumunhalgeyo', 'I’ll order (polite)'], ['맛있어요', 'masisseoyo', 'It’s delicious (polite)'], ['계산서 주세요', 'gyesanseo juseyo', 'The bill, please'], ['잘 먹겠습니다', 'jal meokgetseumnida', 'A polite phrase before eating']],
     questions: [
       { prompt: 'How do you ask for water?', choices: ['김치 주세요', '잘 먹겠습니다', '물 주세요'], correct: '물 주세요', note: '물 means water and 주세요 makes it a polite request.' },
       { prompt: 'Which word means cooked rice or a meal?', choices: ['밥', '물', '가방'], correct: '밥', note: '밥 can refer to cooked rice or a meal in general.' },
@@ -70,7 +77,8 @@ export const lessons: Lesson[] = [
   {
     id: 'family', title: 'Family members', summary: 'Talk about the people in your family.', minutes: 6, glyph: '가족', tone: 'violet',
     tip: 'Korean distinguishes informal family terms like 엄마 and 아빠 from more formal ones like 어머니 and 아버지.',
-    words: [['가족', 'gajok', 'Family'], ['엄마', 'eomma', 'Mom'], ['아빠', 'appa', 'Dad'], ['어머니', 'eomeoni', 'Mother'], ['아버지', 'abeoji', 'Father'], ['동생', 'dongsaeng', 'Younger sibling']],
+    image: 'img/lessons/family.webp',
+    words: [['가족', 'gajok', 'Family'], ['엄마', 'eomma', 'Mom'], ['아빠', 'appa', 'Dad'], ['어머니', 'eomeoni', 'Mother'], ['아버지', 'abeoji', 'Father'], ['오빠', 'oppa', 'Older brother (said by females)'], ['형', 'hyeong', 'Older brother (said by males)'], ['언니', 'eonni', 'Older sister (said by females)'], ['누나', 'nuna', 'Older sister (said by males)'], ['동생', 'dongsaeng', 'Younger sibling']],
     questions: [
       { prompt: 'What does 가족 mean?', choices: ['Friend', 'Younger sibling', 'Family'], correct: 'Family', note: '가족 is the word for family.' },
       { prompt: 'What does 동생 mean?', choices: ['Younger sibling', 'Mother', 'Father'], correct: 'Younger sibling', note: '동생 refers to a younger sibling.' },
@@ -80,7 +88,8 @@ export const lessons: Lesson[] = [
   {
     id: 'days', title: 'Days of the week', summary: 'Make plans for today, tomorrow, and beyond.', minutes: 7, glyph: '날', tone: 'mint',
     tip: 'All seven day names end in 요일. The first syllable tells you the day: 월 for Monday, 화 for Tuesday, and so on.',
-    words: [['월요일', 'woryoil', 'Monday'], ['화요일', 'hwayoil', 'Tuesday'], ['수요일', 'suyoil', 'Wednesday'], ['목요일', 'mogyoil', 'Thursday'], ['금요일', 'geumyoil', 'Friday'], ['토요일', 'toyoil', 'Saturday'], ['일요일', 'iryoil', 'Sunday'], ['오늘', 'oneul', 'Today'], ['내일', 'naeil', 'Tomorrow']],
+    image: 'img/lessons/days.webp',
+    words: [['월요일', 'woryoil', 'Monday'], ['화요일', 'hwayoil', 'Tuesday'], ['수요일', 'suyoil', 'Wednesday'], ['목요일', 'mogyoil', 'Thursday'], ['금요일', 'geumyoil', 'Friday'], ['토요일', 'toyoil', 'Saturday'], ['일요일', 'iryoil', 'Sunday'], ['어제', 'eoje', 'Yesterday'], ['오늘', 'oneul', 'Today'], ['내일', 'naeil', 'Tomorrow']],
     questions: [
       { prompt: 'Which day is 금요일?', choices: ['Friday', 'Sunday', 'Monday'], correct: 'Friday', note: '금요일 comes after 목요일 (Thursday).' },
       { prompt: 'Type the word for “today” (Hangul or romanization).', accepted: ['오늘', 'oneul'], correct: '오늘 (oneul)', note: '오늘 is today; 내일 is tomorrow.' },
@@ -90,7 +99,8 @@ export const lessons: Lesson[] = [
   {
     id: 'verbs', title: 'Everyday verbs', summary: 'Build a vocabulary for things you do each day.', minutes: 7, glyph: '가다', tone: 'butter',
     tip: 'The -다 ending marks the dictionary form. In conversation the ending changes. For example, 먹다 becomes 먹어요 in polite everyday speech.',
-    words: [['가다', 'gada', 'To go'], ['오다', 'oda', 'To come'], ['먹다', 'meokda', 'To eat'], ['마시다', 'masida', 'To drink'], ['자다', 'jada', 'To sleep'], ['보다', 'boda', 'To see / watch']],
+    image: 'img/lessons/verbs.webp',
+    words: [['가다', 'gada', 'To go'], ['오다', 'oda', 'To come'], ['먹다', 'meokda', 'To eat'], ['마시다', 'masida', 'To drink'], ['자다', 'jada', 'To sleep'], ['보다', 'boda', 'To see / watch'], ['듣다', 'deutda', 'To listen'], ['말하다', 'malhada', 'To speak'], ['읽다', 'ikda', 'To read'], ['쓰다', 'sseuda', 'To write']],
     questions: [
       { prompt: 'What does 가다 mean?', choices: ['To come', 'To go', 'To see'], correct: 'To go', note: '가다 is “to go” and 오다 is “to come.”' },
       { prompt: 'Type the dictionary form of “to eat” (Hangul or romanization).', accepted: ['먹다', 'meokda'], correct: '먹다 (meokda)', note: '먹다 is the dictionary form; 먹어요 is a polite form you can say.' },
@@ -100,7 +110,8 @@ export const lessons: Lesson[] = [
   {
     id: 'adjectives', title: 'Common adjectives', summary: 'Describe size, appearance, and taste.', minutes: 7, glyph: '큰', tone: 'coral',
     tip: 'Many words that describe things end in -다 in the dictionary. To put one before a noun, the form changes: 크다 becomes 큰, as in 큰 집 (a big house).',
-    words: [['크다', 'keuda', 'To be big'], ['작다', 'jakda', 'To be small'], ['예쁘다', 'yeppeuda', 'To be pretty'], ['좋다', 'jota', 'To be good'], ['맛있다', 'masitda', 'To be delicious'], ['맵다', 'maepda', 'To be spicy']],
+    image: 'img/lessons/adjectives.webp',
+    words: [['크다', 'keuda', 'To be big'], ['작다', 'jakda', 'To be small'], ['좋다', 'jota', 'To be good'], ['나쁘다', 'nappeuda', 'To be bad'], ['예쁘다', 'yeppeuda', 'To be pretty'], ['맛있다', 'masitda', 'To be delicious'], ['맵다', 'maepda', 'To be spicy'], ['재미있다', 'jaemiitda', 'To be fun / interesting'], ['어렵다', 'eoryeopda', 'To be difficult'], ['쉽다', 'swipda', 'To be easy'], ['빠르다', 'ppareuda', 'To be fast']],
     questions: [
       { prompt: 'What does 예쁘다 mean?', choices: ['To be big', 'To be pretty', 'To be small'], correct: 'To be pretty', note: '예쁘다 means “to be pretty.”' },
       { prompt: 'Which adjective describes delicious food?', choices: ['맛있다', '작다', '크다'], correct: '맛있다', note: 'Say 맛있어요 to say that something is delicious politely.' },
@@ -110,7 +121,8 @@ export const lessons: Lesson[] = [
   {
     id: 'questions', title: 'Asking questions', summary: 'Ask who, what, where, and more.', minutes: 8, glyph: '뭐', tone: 'violet',
     tip: 'Try 어디예요? for “Where is it?” Name a place first to be specific: 화장실이 어디예요? means “Where is the restroom?”',
-    words: [['뭐', 'mwo', 'What'], ['누구', 'nugu', 'Who'], ['어디', 'eodi', 'Where'], ['언제', 'eonje', 'When'], ['왜', 'wae', 'Why'], ['어떻게', 'eotteoke', 'How']],
+    image: 'img/lessons/questions.webp',
+    words: [['뭐', 'mwo', 'What'], ['누구', 'nugu', 'Who'], ['어디', 'eodi', 'Where'], ['언제', 'eonje', 'When'], ['왜', 'wae', 'Why'], ['어떻게', 'eotteoke', 'How'], ['이름이 뭐예요?', 'ireumi mwoyeyo?', 'What is your name?'], ['어디에 살아요?', 'eodie sarayo?', 'Where do you live?'], ['몇 살이에요?', 'myeot sarieyo?', 'How old are you?']],
     questions: [
       { prompt: 'Which word asks “where”?', choices: ['왜', '어디', '누구'], correct: '어디', note: '어디 asks about a location.' },
       { prompt: 'Type the word for “what” (Hangul or romanization).', accepted: ['뭐', 'mwo'], correct: '뭐 (mwo)', note: '뭐 means “what” and 왜 means “why.”' },
@@ -119,7 +131,40 @@ export const lessons: Lesson[] = [
   },
 ]
 
+const trueFalse = ['True', 'False']
+
+/** The 20-question final test from the original desktop app: 10 multiple choice, 5 true/false, 5 typed. */
+export const finalTest: Question[] = [
+  { prompt: 'What sound does ㅏ make?', choices: ['a', 'o', 'u'], correct: 'a', note: 'ㅏ sounds like the “a” in “father.”' },
+  { prompt: 'How do you say “hello” to a friend?', choices: ['안녕 (annyeong)', '밥 (bap)', '가다 (gada)'], correct: '안녕 (annyeong)', note: '안녕 is a casual hello; use 안녕하세요 with people you don’t know well.' },
+  { prompt: 'Which word is the number one?', choices: ['둘 (dul)', '하나 (hana)', '셋 (set)'], correct: '하나 (hana)', note: '하나, 둘, 셋 is one, two, three.' },
+  { prompt: 'Which color is red?', choices: ['빨간색 (ppalgansaek)', '파란색 (paransaek)', '노란색 (noransaek)'], correct: '빨간색 (ppalgansaek)', note: '빨간색 is red, 파란색 is blue and 노란색 is yellow.' },
+  { prompt: 'Which word means rice?', choices: ['밥 (bap)', '김치 (gimchi)', '물 (mul)'], correct: '밥 (bap)', note: '밥 is cooked rice, and also a meal in general.' },
+  { prompt: 'What does 아버지 (abeoji) mean?', choices: ['Mom', 'Dad', 'Friend'], correct: 'Dad', note: '아버지 is a formal word for father; 아빠 is the informal “dad.”' },
+  { prompt: 'Which day is Monday?', choices: ['월요일 (woryoil)', '화요일 (hwayoil)', '수요일 (suyoil)'], correct: '월요일 (woryoil)', note: '월요일 is Monday, 화요일 Tuesday and 수요일 Wednesday.' },
+  { prompt: 'What does 가다 (gada) mean?', choices: ['To eat', 'To go', 'To sleep'], correct: 'To go', note: '가다 is “to go”; 먹다 is “to eat” and 자다 is “to sleep.”' },
+  { prompt: 'What does 예쁘다 (yeppeuda) mean?', choices: ['To be big', 'To be small', 'To be pretty'], correct: 'To be pretty', note: '예쁘다 means “to be pretty.”' },
+  { prompt: 'What does 어디 (eodi) mean?', choices: ['Who', 'What', 'Where'], correct: 'Where', note: '어디 asks about a place.' },
+  { prompt: 'Hangul was created by King Sejong.', choices: trueFalse, correct: 'True', note: 'King Sejong the Great created Hangul in 1443.' },
+  { prompt: '안녕 (annyeong) is a casual greeting for friends.', choices: trueFalse, correct: 'True', note: 'Use 안녕하세요 with strangers and elders.' },
+  { prompt: '둘 (dul) means the number five.', choices: trueFalse, correct: 'False', note: '둘 is two. Five is 다섯 (daseot).' },
+  { prompt: '엄마 (eomma) means mom.', choices: trueFalse, correct: 'True', note: '엄마 is the informal word for mom.' },
+  { prompt: '하얀색 (hayansaek) is black.', choices: trueFalse, correct: 'False', note: '하얀색 is white. Black is 검은색 (geomeunsaek).' },
+  { prompt: 'Type the native Korean number two (Hangul or romanization).', accepted: ['둘', 'dul'], correct: '둘 (dul)', note: '하나, 둘, 셋 is one, two, three.' },
+  { prompt: 'Type the Korean word for blue (Hangul or romanization).', accepted: ['파란색', 'paransaek', 'paran-saek', '파란', 'paran'], correct: '파란색 (paransaek)', note: '파란색 is blue; 노란색 is yellow.' },
+  { prompt: 'Type the Korean verb “to eat” (Hangul or romanization).', accepted: ['먹다', 'meokda'], correct: '먹다 (meokda)', note: '먹다 is “to eat”; 자다 is “to sleep.”' },
+  { prompt: 'Type the Korean word for today (Hangul or romanization).', accepted: ['오늘', 'oneul'], correct: '오늘 (oneul)', note: '오늘 is today; 내일 is tomorrow.' },
+  { prompt: 'Type the Korean word for “what” (Hangul or romanization).', accepted: ['뭐', 'mwo', '무엇', 'mueot'], correct: '뭐 (mwo)', note: '뭐 (or the more formal 무엇) means “what”; 왜 means “why.”' },
+]
+
+export const quizTitles: Record<string, string> = {
+  review: 'Mixed review',
+  final: 'Final test',
+  ...Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.title])),
+}
+
 export function getQuestions(quizId: string): Question[] {
+  if (quizId === 'final') return finalTest
   if (quizId === 'review') return lessons.map((lesson, index) => lesson.questions[index % lesson.questions.length])
   return lessons.find((lesson) => lesson.id === quizId)?.questions ?? []
 }

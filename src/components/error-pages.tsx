@@ -46,7 +46,7 @@ export function RouteErrorPage({ reset }: ErrorComponentProps) {
             Try again
           </Button>
           <Button variant="outline" asChild>
-            <a href="/">Go home</a>
+            <a href={import.meta.env.BASE_URL}>Go home</a>
           </Button>
         </div>
       </div>

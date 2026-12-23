@@ -1,19 +1,31 @@
-import { createRouter } from '@tanstack/react-router'
-import { RouteErrorPage } from '@/components/error-pages'
+import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
+import { NotFoundPage, RouteErrorPage } from '@/components/error-pages'
+import { Home, type View } from './home'
 
-// Import the generated route tree
-import { routeTree } from './routeTree.gen'
+const rootRoute = createRootRoute({
+  component: Outlet,
+  notFoundComponent: NotFoundPage,
+})
 
-// Create a new router instance
-export const getRouter = () => {
-  const router = createRouter({
+export const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  validateSearch: (search: Record<string, unknown>): { view?: View } => ({
+    view: search.view === 'practice' || search.view === 'badges' ? search.view : undefined,
+  }),
+  component: Home,
+})
+
+const routeTree = rootRoute.addChildren([homeRoute])
+
+export function getRouter() {
+  return createRouter({
     routeTree,
+    // Matches Vite's `base`, so links work under /koreago-web/ on GitHub Pages.
+    basepath: import.meta.env.BASE_URL,
     defaultErrorComponent: RouteErrorPage,
     scrollRestoration: true,
-    defaultPreloadStaleTime: 0,
   })
-
-  return router
 }
 
 declare module '@tanstack/react-router' {
