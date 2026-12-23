@@ -52,7 +52,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 | App | React 19, TypeScript |
 | Build | Vite |
 | Routing | TanStack Router |
-| Styling | CSS with Tailwind CSS, Radix UI dialog, Lucide icons |
+| Styling | Plain CSS, Radix UI dialog, Lucide icons |
 | Fonts | Outfit, DM Sans, Noto Sans KR |
 | Saved progress | Browser `localStorage` |
 | Tests and checks | Vitest, Testing Library, ESLint |
@@ -87,7 +87,8 @@ src/
   main.tsx              App entry
   router.tsx            Routes
   home.tsx              Classroom page (Learn / Practice / Badges)
-  classroom.css         Classroom styles
+  base.css              Browser reset styles
+  classroom.css         App styles
   components/           Dashboard, lesson dialog, quiz, error pages
   lib/curriculum.ts     Lessons, words, quiz questions and the final test
   lib/progress.ts       Saved progress, streaks, XP and score feedback

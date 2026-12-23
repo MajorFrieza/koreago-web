@@ -5,7 +5,6 @@ import { Dashboard, BadgeGallery, PracticeLibrary } from '@/components/classroom
 import { LessonDialog, Quiz } from '@/components/study-session'
 import type { Lesson } from '@/lib/curriculum'
 import { readProgress, storageKey, type Progress } from '@/lib/progress'
-import './classroom.css'
 
 export type View = 'learn' | 'practice' | 'badges'
 

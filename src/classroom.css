@@ -3,7 +3,8 @@
 @import '@fontsource-variable/noto-sans-kr';
 
 .classroom,
-.lesson-dialog {
+.lesson-dialog,
+.status-page {
   --ink: #251c3b;
   --muted: #625b73;
   --faint: #716984;
@@ -22,8 +23,8 @@
 
 .classroom :is(h1, h2, h3),
 .lesson-dialog :is(h2, h3) { font-family: var(--heading); line-height: 1.12; }
-.classroom button:not(:disabled), .lesson-dialog button:not(:disabled) { cursor: pointer; }
-.classroom :is(button, a, input):focus-visible, .lesson-dialog button:focus-visible { outline: 3px solid #7754d4; outline-offset: 3px; }
+.classroom button:not(:disabled), .lesson-dialog button:not(:disabled), .status-page button:not(:disabled) { cursor: pointer; }
+.classroom :is(button, a, input):focus-visible, .lesson-dialog button:focus-visible, .status-page :is(button, a):focus-visible { outline: 3px solid #7754d4; outline-offset: 3px; }
 .work-area:focus, .dialog-header h2:focus, .quiz-card h1:focus { outline: none; }
 .classroom { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; background: var(--canvas); }
 .skip-link { position: fixed; left: 12px; top: 12px; z-index: 5; transform: translateY(-160%); border-radius: 8px; padding: 10px 16px; background: var(--paper); }
@@ -223,6 +224,13 @@
 .reset-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
 .button-danger { display: inline-flex; align-items: center; min-height: 43px; padding: 10px 15px; border-radius: 9px; background: #b3433a; color: #fff; font-size: 13px; font-weight: 750; }
 .button-danger:hover { background: #983630; }
+
+.status-page { display: grid; place-items: center; min-height: 100svh; padding: 64px 24px; background: var(--canvas); }
+.status-card { max-width: 28rem; text-align: center; }
+.status-code { color: var(--plum); font-size: 13px; font-weight: 800; letter-spacing: .125em; }
+.status-card h1 { margin: 10px 0 12px; font: 650 clamp(28px, 5vw, 36px)/1.12 var(--heading); letter-spacing: -.035em; }
+.status-card > p:not(.status-code) { color: var(--muted); }
+.status-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
 
 @media (max-width: 1100px) {
   .classroom { grid-template-columns: 188px minmax(0, 1fr); }
