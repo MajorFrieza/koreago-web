@@ -38,6 +38,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 - **Ten beginner lessons:** Hangul, greetings, numbers 1–10, colors, food and dining, family, days of the week, everyday verbs, adjectives, and question words. That's 99 words and phrases in all.
 - **Lesson content:** every word comes with Hangul, romanization and an English meaning, plus a "Good to know" tip and an illustrated lesson card.
+- **Audio pronunciation:** a speaker button beside every word reads it aloud in Korean, using the browser's built-in Korean voice (in Chrome, Edge and Safari). If the device has no Korean voice, the lesson says how to get one.
 - **Quizzes by topic:** three questions per lesson, with multiple choice, true or false, and typed answers. Typed answers accept Hangul or romanization.
 - **Mixed review:** ten questions, one from each lesson.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
@@ -50,6 +51,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 | Area | Tools |
 | --- | --- |
 | App | React 19, TypeScript |
+| Audio | Web Speech API (`speechSynthesis`) |
 | Build | Vite |
 | Routing | TanStack Router |
 | Styling | Plain CSS, Radix UI dialog, Lucide icons |

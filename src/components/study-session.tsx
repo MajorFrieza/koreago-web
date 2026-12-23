@@ -1,15 +1,27 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
 import { getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
+import { speakKorean, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 
 export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSave, onPractice }: {
   lesson: Lesson; completed: boolean; onClose: () => void; onRestoreFocus: () => void; onSave: (next: Progress) => void; onPractice: () => void
 }) {
   const [error, setError] = useState(false)
+  const [speaking, setSpeaking] = useState<string | null>(null)
+  const { voice, status: voiceStatus } = useKoreanVoice()
   const heading = useRef<HTMLHeadingElement>(null)
   const image = `${import.meta.env.BASE_URL}${lesson.image}`
+
+  // Stop any pronunciation that is still playing when the lesson closes.
+  useEffect(() => stopSpeaking, [])
+
+  function listen(korean: string) {
+    if (!voice) return
+    setSpeaking(korean)
+    speakKorean(korean, voice, () => setSpeaking((current) => (current === korean ? null : current)))
+  }
 
   function finish() {
     setError(false)
@@ -34,8 +46,14 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
         <div className="dialog-body">
           <div className="tip-box"><Lightbulb size={20} aria-hidden="true" /><div><strong>Good to know</strong><p>{lesson.tip}</p></div></div>
           <h3 className="word-heading"><BookOpen size={18} aria-hidden="true" /> Key words & examples</h3>
+          {voiceStatus === 'unavailable' && <p className="audio-note"><VolumeX size={16} aria-hidden="true" /> Audio needs a Korean voice on your device. Try Chrome or Edge, or add Korean speech in your system’s language settings.</p>}
           <ul className="vocab-list">{lesson.words.map(([korean, reading, meaning]) => <li key={korean}>
-            <div><strong lang="ko">{korean}</strong><span>{reading}</span></div><span>{meaning}</span>
+            <div className="vocab-word">
+              {voiceStatus === 'ready' && <button type="button" className={`speak-button${speaking === korean ? ' is-speaking' : ''}`}
+                onClick={() => listen(korean)} aria-label={`Listen to ${korean}`}><Volume2 size={17} aria-hidden="true" /></button>}
+              <div><strong lang="ko">{korean}</strong><span>{reading}</span></div>
+            </div>
+            <span>{meaning}</span>
           </li>)}</ul>
           <h3 className="word-heading"><ImageIcon size={18} aria-hidden="true" /> Lesson card</h3>
           <a className="lesson-card" href={image} target="_blank" rel="noreferrer">

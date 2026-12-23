@@ -176,6 +176,14 @@
 .vocab-list strong { font: 700 17px/1.4 'Noto Sans KR Variable', sans-serif; }
 .vocab-list span { color: var(--muted); }
 .vocab-list li > span { text-align: right; }
+.vocab-list li > .vocab-word { display: flex; align-items: center; gap: 10px; }
+.vocab-word > div { display: grid; gap: 1px; }
+.speak-button { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border: 1px solid #e3d8f7; border-radius: 9px; background: #f7f2ff; color: var(--plum-dark); transition: background .18s, color .18s; }
+.speak-button:hover { background: #efe6fc; }
+.speak-button.is-speaking { background: var(--plum); border-color: var(--plum); color: #fff; }
+.lesson-dialog .speak-button:focus-visible { outline: 3px solid #7754d4; outline-offset: 2px; }
+.audio-note { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 9px; padding: 9px 11px; border-radius: 9px; background: #faf8fd; color: var(--muted); font-size: 12px; }
+.audio-note svg { flex-shrink: 0; margin-top: 1px; }
 .dialog-footer { border-top: 1px solid var(--line); padding: 13px 20px; }
 .dialog-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .completed-label { display: inline-flex; align-items: center; gap: 6px; color: #237659; font-size: 13px; font-weight: 750; }
