@@ -1,4 +1,4 @@
-import { getQuestions, isCorrect, lessons } from './curriculum'
+import { getQuestions, isCorrect, lessons, shuffle, type Question } from './curriculum'
 
 export type QuizResult = { quizId: string; score: number; total: number }
 
@@ -10,10 +10,12 @@ export type Progress = {
   perfectQuiz: boolean
   bestFinalPercent: number
   attempts: QuizResult[]
+  /** How many missed questions are waiting in "Review your mistakes". */
+  mistakes: number
 }
 
 export const emptyProgress: Progress = {
-  completed: [], streak: 0, longestStreak: 0, xp: 0, perfectQuiz: false, bestFinalPercent: 0, attempts: [],
+  completed: [], streak: 0, longestStreak: 0, xp: 0, perfectQuiz: false, bestFinalPercent: 0, attempts: [], mistakes: 0,
 }
 
 export function getStreaks(activity: string[], today: Date) {
@@ -36,9 +38,29 @@ export const storageKey = 'koreago:progress'
 
 type LessonRecord = { lessonId: string; at: string }
 type QuizRecord = { quizId: string; score: number; total: number; at: string }
-type Stored = { version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[] }
+/** A question the learner got wrong, and how many times in a row they have answered it right since. */
+type MistakeRecord = { key: string; question: Question; rightInARow: number }
+type Stored = { version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[]; mistakes: MistakeRecord[] }
 
-const emptyStore = (): Stored => ({ version: 1, lessons: [], quizzes: [] })
+const emptyStore = (): Stored => ({ version: 1, lessons: [], quizzes: [], mistakes: [] })
+
+/** Right answers in a row that clear a question from the mistakes list. */
+export const clearAfter = 2
+/** `clearAfter` in words, for messages: "twice in a row". */
+export const clearAfterText = clearAfter === 2 ? 'twice' : `${clearAfter} times`
+/** The mistakes list keeps at most this many questions, dropping the oldest. */
+const mistakeLimit = 60
+
+/** Identifies a question across quizzes: the same lesson question can appear in its lesson quiz and in the mixed review. */
+const questionKey = (question: Question) => [question.prompt, 'audio' in question ? question.audio ?? '' : '', question.correct].join('|')
+
+const isStrings = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === 'string')
+function isQuestion(value: unknown): value is Question {
+  if (!value || typeof value !== 'object') return false
+  const question = value as Record<string, unknown>
+  return typeof question.prompt === 'string' && typeof question.correct === 'string' && typeof question.note === 'string'
+    && (isStrings(question.choices) || isStrings(question.accepted))
+}
 
 function load(): Stored {
   try {
@@ -49,6 +71,7 @@ function load(): Stored {
       version: 1,
       lessons: Array.isArray(data.lessons) ? data.lessons.filter((entry) => lessons.some((lesson) => lesson.id === entry?.lessonId)) : [],
       quizzes: Array.isArray(data.quizzes) ? data.quizzes.filter((entry) => typeof entry?.score === 'number' && typeof entry?.total === 'number') : [],
+      mistakes: Array.isArray(data.mistakes) ? data.mistakes.filter((entry) => typeof entry?.key === 'string' && typeof entry?.rightInARow === 'number' && isQuestion(entry?.question)) : [],
     }
   } catch {
     return emptyStore()
@@ -71,6 +94,7 @@ function summarize(store: Stored, today = new Date()): Progress {
     perfectQuiz: quizzes.some(({ score, total }) => score === total),
     bestFinalPercent: Math.max(0, ...finals.map(({ score, total }) => Math.round(score * 100 / total))),
     attempts: quizzes.slice(0, 5).map(({ quizId, score, total }) => ({ quizId, score, total })),
+    mistakes: store.mistakes.length,
   }
 }
 
@@ -93,8 +117,35 @@ export function saveQuiz(quizId: string, answers: string[], questions = getQuest
   const score = questions.filter((question, index) => isCorrect(question, answers[index])).length
   const store = load()
   store.quizzes.push({ quizId, score, total: questions.length, at: new Date().toISOString() })
+  store.mistakes = trackMistakes(store.mistakes, questions, answers)
   save(store)
   return summarize(store)
+}
+
+/**
+ * A wrong answer puts the question on the mistakes list (or starts its count again).
+ * A right answer to a listed question counts toward clearing it.
+ */
+function trackMistakes(mistakes: MistakeRecord[], questions: Question[], answers: string[]) {
+  const list = new Map(mistakes.map((entry) => [entry.key, entry]))
+  questions.forEach((question, index) => {
+    const key = questionKey(question)
+    if (!isCorrect(question, answers[index])) {
+      list.delete(key) // re-added at the end, so the newest mistakes are kept when the list is full
+      list.set(key, { key, question, rightInARow: 0 })
+      return
+    }
+    const entry = list.get(key)
+    if (!entry) return
+    if (entry.rightInARow + 1 >= clearAfter) list.delete(key)
+    else list.set(key, { ...entry, rightInARow: entry.rightInARow + 1 })
+  })
+  return [...list.values()].slice(-mistakeLimit)
+}
+
+/** A "Review your mistakes" round: up to `count` missed questions, in random order. */
+export function buildMistakesQuiz(count = 10, random = Math.random): Question[] {
+  return shuffle(load().mistakes, random).slice(0, count).map(({ question }) => question)
 }
 
 export function resetProgress(): Progress {

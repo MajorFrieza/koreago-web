@@ -167,6 +167,7 @@ export const quizTitles: Record<string, string> = {
   review: 'Mixed review',
   final: 'Final test',
   listening: 'Listening practice',
+  mistakes: 'Mistakes review',
   letters: 'Hangul sounds',
   ...Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.title])),
 }

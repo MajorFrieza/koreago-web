@@ -226,6 +226,8 @@
 
 .practice-feature.is-final { margin-top: 14px; background: #fdf6e6; border-color: #f3e5c3; }
 .practice-feature.is-listening { margin-top: 14px; background: #eaf6f0; border-color: #d3eadf; }
+.practice-feature.is-mistakes { margin-top: 14px; background: #fdf0ec; border-color: #f5ddd5; }
+.mistakes-left { margin: -4px 0 20px; color: var(--muted); }
 .feature-note { color: var(--muted); font-size: 12px; }
 
 /* Flashcard decks */

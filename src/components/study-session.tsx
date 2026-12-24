@@ -1,8 +1,8 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { buildLetterQuiz, buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
-import { getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
+import { buildLetterQuiz, buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson, type Question } from '@/lib/curriculum'
+import { buildMistakesQuiz, clearAfterText, getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
 import { speakKorean, spokenForm, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 
 export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSave, onPractice }: {
@@ -74,10 +74,33 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
   </Dialog.Root>
 }
 
-export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; onExit: () => void; onSave: (next: Progress) => void }) {
-  // Listening quizzes are shuffled fresh each time; the others are fixed.
-  const [questions] = useState(() => (id === 'listening' ? buildListeningQuiz() : id === 'letters' ? buildLetterQuiz() : getQuestions(id)))
+/** Builds a quiz's questions. Listening and mistakes rounds are drawn fresh each time; the others are fixed. */
+function buildQuiz(id: string) {
+  if (id === 'listening') return buildListeningQuiz()
+  if (id === 'letters') return buildLetterQuiz()
+  if (id === 'mistakes') return buildMistakesQuiz()
+  return getQuestions(id)
+}
+
+type QuizProps = { id: string; attemptId: string; onExit: () => void; onSave: (next: Progress) => void }
+
+export function Quiz(props: QuizProps) {
+  const [questions] = useState(() => buildQuiz(props.id))
+  if (questions.length) return <QuizRound {...props} questions={questions} />
+  // Only the mistakes round can be empty, for example after clearing it in another tab.
+  return <div className="quiz-shell">
+    <button className="text-link quiz-back" onClick={props.onExit}><ArrowLeft size={17} aria-hidden="true" /> Back to practice</button>
+    <section className="quiz-card quiz-result">
+      <span className="badge-coin tone-mint"><CircleCheck size={29} aria-hidden="true" /></span>
+      <h1>Nothing to review</h1><p>You’ve cleared every mistake. Questions you miss in any quiz will show up here.</p>
+      <button className="button-primary" onClick={props.onExit}>Back to practice <ArrowRight size={17} aria-hidden="true" /></button>
+    </section>
+  </div>
+}
+
+function QuizRound({ id, questions, onExit, onSave }: QuizProps & { questions: Question[] }) {
   const title = quizTitles[id]
+  const [left, setLeft] = useState(0)
   const { voice, status: voiceStatus } = useKoreanVoice()
   const [playing, setPlaying] = useState(false)
   const [answers, setAnswers] = useState<string[]>([])
@@ -127,7 +150,9 @@ export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; on
     }
     setError(false)
     try {
-      onSave(saveQuiz(id, answers, questions))
+      const next = saveQuiz(id, answers, questions)
+      setLeft(next.mistakes)
+      onSave(next)
       setSaved(true)
     } catch {
       setError(true)
@@ -143,6 +168,7 @@ export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; on
       <span className="eyebrow">{title?.toUpperCase()} COMPLETE</span><h1 ref={heading} tabIndex={-1}>{score} of {questions.length} correct</h1>
       <p><strong>{feedback.message}</strong> {getEncouragement(score, questions.length)}</p>
       <div className="result-pills"><strong className="count-pill">{feedback.star} · {Math.round(score * 100 / questions.length)}%</strong><strong className="count-pill">+{score * 5} XP earned</strong></div>
+      {id === 'mistakes' && <p className="mistakes-left">{left ? `${left} ${left === 1 ? 'question' : 'questions'} left to review. Get each one right ${clearAfterText} in a row to clear it.` : 'All clear: you’ve cleared every mistake.'}</p>}
       <button className="button-primary" onClick={onExit}>Back to practice <ArrowRight size={17} aria-hidden="true" /></button>
     </section> : <section className="quiz-card">
       <span className="eyebrow"><Target size={16} aria-hidden="true" /> {title}</span>

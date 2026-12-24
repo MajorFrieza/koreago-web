@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Play, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Play, Repeat, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
-import { resetProgress, type Progress } from '@/lib/progress'
+import { clearAfterText, resetProgress, type Progress } from '@/lib/progress'
 import { useKoreanVoice } from '@/lib/speech'
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
@@ -128,6 +128,17 @@ export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: 
         <span className="small-icon tone-violet"><Target size={21} aria-hidden="true" /></span>
         <h2>Mixed review</h2><p>Ten questions, one from each lesson. A little bit of everything.</p>
         <button className="button-primary" onClick={() => onStart('review')}>Start review <ArrowRight size={17} aria-hidden="true" /></button>
+      </section>
+      <section className="practice-feature is-mistakes">
+        <span className="small-icon tone-coral"><Repeat size={21} aria-hidden="true" /></span>
+        <h2>Review your mistakes</h2>
+        {progress.mistakes
+          ? <p>Questions you missed in any quiz wait here. Answer one right {clearAfterText} in a row to clear it.</p>
+          : <p>Nothing to review yet. Questions you miss in any quiz will show up here, so you can try them again.</p>}
+        <div className="final-meta">
+          <button className="button-primary" onClick={() => onStart('mistakes')} disabled={!progress.mistakes}>Review mistakes <ArrowRight size={17} aria-hidden="true" /></button>
+          {progress.mistakes > 0 && <span className="count-pill">{progress.mistakes} to review</span>}
+        </div>
       </section>
       <section className="practice-feature is-listening">
         <span className="small-icon tone-mint"><Headphones size={21} aria-hidden="true" /></span>

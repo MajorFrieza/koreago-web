@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { finalTest, getQuestions, isCorrect, lessons } from './curriculum'
-import { getEncouragement, getFeedback, getStreaks, readProgress, resetProgress, saveLesson, saveQuiz, storageKey } from './progress'
+import { buildMistakesQuiz, getEncouragement, getFeedback, getStreaks, readProgress, resetProgress, saveLesson, saveQuiz, storageKey } from './progress'
 
 describe('KoreaGo quizzes', () => {
   it('provides one question per lesson in the mixed review', () => {
@@ -87,5 +87,37 @@ describe('KoreaGo saved progress', () => {
     expect(getEncouragement(19, 20)).toBe('So close to perfect!')
     expect(getEncouragement(10, 20)).toMatch(/getting there/)
     expect(getEncouragement(2, 20)).toMatch(/Keep practicing/)
+  })
+})
+
+describe('KoreaGo mistakes review', () => {
+  beforeEach(() => localStorage.clear())
+  const [first, second, third] = lessons[0].questions
+  const wrong = (question: typeof first) => ('choices' in question ? question.choices.find((choice) => choice !== question.correct)! : 'wrong')
+
+  it('saves missed questions and clears one after two right answers in a row', () => {
+    saveQuiz('hangul', [wrong(first), second.correct, wrong(third)])
+    expect(readProgress().mistakes).toBe(2)
+    expect(buildMistakesQuiz()).toHaveLength(2)
+
+    // The same question in another quiz counts too: right once, then wrong again starts over.
+    saveQuiz('mistakes', [first.correct], [first])
+    expect(readProgress().mistakes).toBe(2)
+    saveQuiz('mistakes', [wrong(first)], [first])
+    saveQuiz('mistakes', [first.correct], [first])
+    expect(readProgress().mistakes).toBe(2)
+    saveQuiz('mistakes', [first.correct], [first])
+    expect(readProgress().mistakes).toBe(1)
+    expect(buildMistakesQuiz()).toEqual([third])
+  })
+
+  it('serves at most ten questions a round and survives bad saved data', () => {
+    saveQuiz('final', getQuestions('final').map(wrong))
+    expect(readProgress().mistakes).toBe(20)
+    expect(buildMistakesQuiz()).toHaveLength(10)
+    const stored = JSON.parse(localStorage.getItem(storageKey)!)
+    stored.mistakes.push({ key: 'x', question: { prompt: 'broken' }, rightInARow: 0 }, null)
+    localStorage.setItem(storageKey, JSON.stringify(stored))
+    expect(readProgress().mistakes).toBe(20)
   })
 })

@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildLetterQuiz, buildListeningQuiz, hangulLetters, lessons } from '@/lib/curriculum'
 import { isVowel } from '@/lib/hangul'
-import { readProgress } from '@/lib/progress'
+import { readProgress, saveQuiz } from '@/lib/progress'
+import { PracticeLibrary } from './classroom'
 import { fakeVoice, mockSpeech } from '@/test/speech-mock'
 import { Flashcards } from './flashcards'
 import { Quiz } from './study-session'
@@ -115,5 +116,43 @@ describe('flashcards', () => {
     render(<Flashcards lesson={lesson} onExit={() => {}} onPractice={() => {}} />)
     await userEvent.setup().click(screen.getByRole('button', { name: `Listen to ${lesson.words[0][0]}` }))
     expect(spoken.at(-1)).toMatchObject({ text: lesson.words[0][0], lang: 'ko-KR' })
+  })
+})
+
+describe('review your mistakes', () => {
+  it('is waiting until a question is missed, then runs a round of the missed ones', async () => {
+    mockSpeech([])
+    const user = userEvent.setup()
+    const { unmount } = render(<PracticeLibrary onStart={() => {}} onFlashcards={() => {}} progress={readProgress()} />)
+    expect(screen.getByRole('button', { name: /Review mistakes/ })).toBeDisabled()
+    unmount()
+
+    const [question] = lessons[0].questions
+    if (!('choices' in question)) throw new Error('expected a choice question')
+    saveQuiz('hangul', lessons[0].questions.map((entry, index) => (index === 0 ? question.choices.find((choice) => choice !== question.correct)! : entry.correct)))
+    const onStart = vi.fn()
+    render(<PracticeLibrary onStart={onStart} onFlashcards={() => {}} progress={readProgress()} />)
+    expect(screen.getByText('1 to review')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Review mistakes/ }))
+    expect(onStart).toHaveBeenCalledWith('mistakes')
+  })
+
+  it('clears a question after it is answered right twice in a row', async () => {
+    const [question] = lessons[0].questions
+    if (!('choices' in question)) throw new Error('expected a choice question')
+    saveQuiz('mistakes', [question.choices.find((choice) => choice !== question.correct)!], [question])
+    const user = userEvent.setup()
+    for (const expected of ['1 question left to review', 'All clear']) {
+      const { unmount } = render(<Quiz id="mistakes" attemptId="a" onExit={() => {}} onSave={() => {}} />)
+      expect(screen.getByRole('heading', { name: question.prompt })).toBeInTheDocument()
+      await user.click(screen.getByText(question.correct))
+      await user.click(screen.getByRole('button', { name: /Check answer/ }))
+      await user.click(screen.getByRole('button', { name: /Save results/ }))
+      expect(screen.getByText(new RegExp(expected))).toBeInTheDocument()
+      unmount()
+    }
+    expect(readProgress().mistakes).toBe(0)
+    render(<Quiz id="mistakes" attemptId="b" onExit={() => {}} onSave={() => {}} />)
+    expect(screen.getByRole('heading', { name: 'Nothing to review' })).toBeInTheDocument()
   })
 })
