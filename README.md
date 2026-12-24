@@ -8,7 +8,7 @@ KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app]
 
 **[Open the live site](https://majorfrieza.github.io/koreago-web/)**. No sign-up is needed: progress saves in your browser.
 
-![A tour of the app: the classroom dashboard, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, a round of review your mistakes, flipping Food & dining flashcards, the badges page, and back to the updated dashboard](docs/demo.webp)
+![A tour of the app: the classroom dashboard, building 하, 호, 모 and 미 in the syllable builder, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, a round of review your mistakes, flipping Food & dining flashcards, the badges page, and back to the updated dashboard](docs/demo.webp)
 
 <sub>Recorded at 1920 × 1080. [Download the MP4](docs/demo.mp4).</sub>
 
@@ -24,7 +24,11 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 **Classroom.** The next lesson, the learning path, your progress, streak and XP, and your badges.
 
-![Classroom dashboard with the next lesson, Food & dining, a learning path with four lessons completed, a 40% progress ring, a 4-day streak, 105 XP and a badge preview](docs/screenshots/learn.webp)
+![Classroom dashboard with the next lesson, Food & dining, a learning path of 11 lessons with five completed, a 45% progress ring, a 5-day streak, 115 XP and a badge preview](docs/screenshots/learn.webp)
+
+**Syllable builder.** Pick a consonant and a vowel and see them join into one block, with where the vowel sits, the romanization and the sound.
+
+![Syllable builder on the Learn page: ㅎ and ㅗ picked, a diagram with ㅗ below ㅎ, the block 호 read as ho, “ㅗ is a wide vowel, so it sits below ㅎ”, a Listen to 호 button, and grids of 14 consonants and 10 vowels](docs/screenshots/builder.webp)
 
 | ![Food & dining lesson dialog with a tip about 주세요 and a list of key words, each with a listen button, romanization and meaning](docs/screenshots/lesson.webp) | ![The same lesson scrolled down to its illustrated lesson card of Korean foods and restaurant phrases](docs/screenshots/lesson-card.webp) |
 | :-- | :-- |
