@@ -7,7 +7,8 @@ import { findKoreanVoice, spokenForm } from './speech'
 
 import { fakeVoice as voice, mockSpeech } from '@/test/speech-mock'
 
-const openLesson = () => render(<LessonDialog lesson={lessons[1]} completed={false} onClose={() => {}} onRestoreFocus={() => {}} onSave={() => {}} onPractice={() => {}} />)
+const greetings = lessons.find((lesson) => lesson.id === 'greetings')!
+const openLesson = () => render(<LessonDialog lesson={greetings} completed={false} onClose={() => {}} onRestoreFocus={() => {}} onSave={() => {}} onPractice={() => {}} />)
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -23,7 +24,7 @@ describe('Korean pronunciation', () => {
     const spoken = mockSpeech([voice('Google 한국의', 'ko-KR')])
     openLesson()
     const buttons = screen.getAllByRole('button', { name: /^Listen to / })
-    expect(buttons).toHaveLength(lessons[1].words.length)
+    expect(buttons).toHaveLength(greetings.words.length)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Listen to 안녕하세요' }))
     expect(spoken.at(-1)).toMatchObject({ text: '안녕하세요', lang: 'ko-KR' })
   })

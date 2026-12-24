@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { buildLetterQuiz, buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson, type Question } from '@/lib/curriculum'
 import { buildMistakesQuiz, clearAfterText, getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
 import { speakKorean, spokenForm, stopSpeaking, useKoreanVoice } from '@/lib/speech'
+import { SyllableBuilder } from './syllable-builder'
 
 export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSave, onPractice }: {
   lesson: Lesson; completed: boolean; onClose: () => void; onRestoreFocus: () => void; onSave: (next: Progress) => void; onPractice: () => void
@@ -12,7 +13,9 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
   const [speaking, setSpeaking] = useState<string | null>(null)
   const { voice, status: voiceStatus } = useKoreanVoice()
   const heading = useRef<HTMLHeadingElement>(null)
-  const image = `${import.meta.env.BASE_URL}${lesson.image}`
+  const image = lesson.image && `${import.meta.env.BASE_URL}${lesson.image}`
+  // Lessons that teach single letters, such as ㄱ and ㅏ, rather than words.
+  const teachesLetters = lesson.words.some(([korean]) => spokenForm(korean) !== korean)
 
   // Stop any pronunciation that is still playing when the lesson closes.
   useEffect(() => stopSpeaking, [])
@@ -47,7 +50,7 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
           <div className="tip-box"><Lightbulb size={20} aria-hidden="true" /><div><strong>Good to know</strong><p>{lesson.tip}</p></div></div>
           <h3 className="word-heading"><BookOpen size={18} aria-hidden="true" /> Key words & examples</h3>
           {voiceStatus === 'unavailable' && <p className="audio-note"><VolumeX size={16} aria-hidden="true" /> Audio needs a Korean voice on your device. Try Chrome or Edge, or add Korean speech in your system’s language settings.</p>}
-          {voiceStatus === 'ready' && lesson.words.some(([korean]) => spokenForm(korean) !== korean) && <p className="audio-note"><Volume2 size={16} aria-hidden="true" /> Single letters play with a vowel so you can hear their sound: ㄱ sounds like 가 (ga), and ㅏ like 아 (a).</p>}
+          {voiceStatus === 'ready' && teachesLetters && <p className="audio-note"><Volume2 size={16} aria-hidden="true" /> Single letters play with a vowel so you can hear their sound: ㄱ sounds like 가 (ga), and ㅏ like 아 (a).</p>}
           <ul className="vocab-list">{lesson.words.map(([korean, reading, meaning]) => <li key={korean}>
             <div className="vocab-word">
               {voiceStatus === 'ready' && <button type="button" className={`speak-button${speaking === korean ? ' is-speaking' : ''}`}
@@ -56,11 +59,14 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
             </div>
             <span>{meaning}</span>
           </li>)}</ul>
-          <h3 className="word-heading"><ImageIcon size={18} aria-hidden="true" /> Lesson card</h3>
-          <a className="lesson-card" href={image} target="_blank" rel="noreferrer">
-            <img src={image} alt={`Illustrated ${lesson.title} lesson card showing the key words`} width={720} height={1080} loading="lazy" decoding="async" />
-            <span>Open full size</span>
-          </a>
+          {teachesLetters && <SyllableBuilder headingLevel={3} />}
+          {image && <>
+            <h3 className="word-heading"><ImageIcon size={18} aria-hidden="true" /> Lesson card</h3>
+            <a className="lesson-card" href={image} target="_blank" rel="noreferrer">
+              <img src={image} alt={`Illustrated ${lesson.title} lesson card showing the key words`} width={720} height={1080} loading="lazy" decoding="async" />
+              <span>Open full size</span>
+            </a>
+          </>}
         </div>
         <div className="dialog-footer">
           {error && <p className="form-error" role="alert">Your browser didn’t let KoreaGo save. Check that site storage isn’t blocked, then try again.</p>}

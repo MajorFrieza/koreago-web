@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildLetterQuiz, buildListeningQuiz, hangulLetters, lessons } from '@/lib/curriculum'
-import { isVowel } from '@/lib/hangul'
+import { isVowel, spokenForm } from '@/lib/hangul'
 import { readProgress, saveQuiz } from '@/lib/progress'
 import { PracticeLibrary } from './classroom'
 import { fakeVoice, mockSpeech } from '@/test/speech-mock'
@@ -56,10 +56,13 @@ describe('listening practice', () => {
 })
 
 describe('Hangul sounds', () => {
-  it('asks about every letter once, against letters of the same kind', () => {
+  it('asks about ten different letters from the whole alphabet, against letters of the same kind', () => {
     const letters = hangulLetters().map(([letter]) => letter)
+    expect(letters).toHaveLength(24)
     const quiz = buildLetterQuiz()
-    expect(quiz.map((question) => question.correct).sort()).toEqual([...letters].sort())
+    expect(quiz).toHaveLength(10)
+    expect(new Set(quiz.map((question) => question.correct)).size).toBe(10)
+    quiz.forEach((question) => expect(letters).toContain(question.correct))
     for (const question of quiz) {
       if (!('choices' in question)) throw new Error('expected a choice question')
       expect(question.prompt).toBe('Which letter did you hear?')
@@ -75,7 +78,7 @@ describe('Hangul sounds', () => {
     render(<Quiz id="letters" attemptId="a" onExit={() => {}} onSave={() => {}} />)
     expect(screen.getByRole('heading', { name: 'Which letter did you hear?' })).toBeInTheDocument()
     const heard = spoken[0].text
-    expect(['가', '나', '다', '마', '바', '아', '어', '오', '우', '이']).toContain(heard)
+    expect(hangulLetters().map(([letter]) => spokenForm(letter))).toContain(heard)
     await user.click(screen.getAllByRole('radio')[0])
     await user.click(screen.getByRole('button', { name: /Check answer/ }))
     expect(screen.getByText(new RegExp(`You heard ${heard}`))).toBeInTheDocument()
@@ -90,7 +93,7 @@ describe('Hangul sounds', () => {
 })
 
 describe('flashcards', () => {
-  const lesson = lessons[1]
+  const lesson = lessons.find((entry) => entry.id === 'greetings')!
 
   it('flips a card, moves through the deck and finishes', async () => {
     const user = userEvent.setup()

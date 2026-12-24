@@ -2,7 +2,7 @@
 
 [![Deploy to GitHub Pages](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml/badge.svg)](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml)
 
-A friendly way to start learning Korean in the browser. Ten short lessons go from your first Hangul letter to asking simple questions. Each lesson has key words with romanization, a tip and an illustrated lesson card. Learners practice with quizzes and a 20-question final test, and collect XP, streaks and badges along the way.
+A friendly way to start learning Korean in the browser. Eleven short lessons go from your first Hangul letter to asking simple questions. Each lesson has key words with romanization and a tip, and most have an illustrated lesson card. A syllable builder shows how letters join into blocks. Learners practice with quizzes and a 20-question final test, and collect XP, streaks and badges along the way.
 
 KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app](https://github.com/MajorFrieza/Language-Learning-app).
 
@@ -40,14 +40,15 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 ## Features
 
-- **Ten beginner lessons:** Hangul, greetings, numbers 1–10, colors, food and dining, family, days of the week, everyday verbs, adjectives, and question words. That's 99 words and phrases in all.
-- **Lesson content:** every word comes with Hangul, romanization and an English meaning, plus a "Good to know" tip and an illustrated lesson card.
+- **Eleven beginner lessons:** two on Hangul (all 14 basic consonants and 10 basic vowels), then greetings, numbers 1–10, colors, food and dining, family, days of the week, everyday verbs, adjectives, and question words. That's 115 words, letters and phrases in all.
+- **Syllable builder:** pick a consonant and a vowel and watch them join into one block (ㄱ + ㅏ = 가), with the romanization, the sound, and whether the vowel sits to the right or below. It's on the Learn page and in both Hangul lessons.
+- **Lesson content:** every word comes with Hangul, romanization and an English meaning, plus a "Good to know" tip. The lessons from the desktop app also have an illustrated lesson card.
 - **Audio pronunciation:** a speaker button beside every word reads it aloud in Korean, using the browser's built-in Korean voice (in Chrome, Edge and Safari). If the device has no Korean voice, the lesson says how to get one.
 - **Quizzes by topic:** three questions per lesson, with multiple choice, true or false, and typed answers. Typed answers accept Hangul or romanization.
-- **Mixed review:** ten questions, one from each lesson.
+- **Mixed review:** one question from each lesson.
 - **Listening practice:** hear ten words from across the lessons and pick what each one means, with new words every time. On a device without a Korean voice, the word is shown instead.
 - **Review your mistakes:** every question you miss, in any quiz, is saved to a review list. A round asks up to ten of them, and a question leaves the list once you answer it right twice in a row.
-- **Hangul sounds:** a “Which letter did you hear?” round. The app plays a letter’s sound (ㄱ as 가, ㅏ as 아), and you pick the letter from three of the same kind, so you have to listen, not guess from the shape. This round needs a Korean voice.
+- **Hangul sounds:** a “Which letter did you hear?” round of ten letters from the whole alphabet. The app plays a letter’s sound (ㄱ as 가, ㅏ as 아), and you pick the letter from three of the same kind, so you have to listen, not guess from the shape. This round needs a Korean voice.
 - **Flashcards:** flip through any lesson's words, with Korean on the front and the reading and meaning on the back. Each card can be read aloud, the deck can be shuffled, and the arrow keys move between cards.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
 - **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and six badges, including a Gold Star for 80% or more on the final test.
@@ -99,9 +100,10 @@ src/
   home.tsx              Classroom page (Learn / Practice / Badges)
   base.css              Browser reset styles
   classroom.css         App styles
-  components/           Dashboard, lesson dialog, quiz, error pages
+  components/           Dashboard, lesson dialog, quiz, flashcards, syllable builder, error pages
   lib/curriculum.ts     Lessons, words, quiz questions and the final test
-  lib/progress.ts       Saved progress, streaks, XP and score feedback
+  lib/progress.ts       Saved progress, mistakes, streaks, XP and score feedback
+  lib/hangul.ts         Hangul letters: their sounds and building syllable blocks
 public/img/lessons/     Illustrated lesson cards from the desktop app
 docs/                   README screenshots and demo
 ```
@@ -111,7 +113,7 @@ To add or edit lesson content, change `src/lib/curriculum.ts`.
 ## Technical decisions
 
 - **No server or database.** Everything runs in the browser, so the site is free to host on GitHub Pages and has nothing to maintain. The trade-off is that progress stays on one device and browser.
-- **Content lives in one typed file.** All lessons and questions are in `curriculum.ts`. The tests check that every answer is one of its choices, that every lesson has an image and that no word appears twice in a lesson.
+- **Content lives in one typed file.** All lessons and questions are in `curriculum.ts`. The tests check that every answer is one of its choices, that lesson images are valid and that no word appears twice in a lesson.
 - **Light images.** The desktop app's lesson cards were about 3 MB each; they're resized to WebP at about 150 KB each and load only when a lesson opens.
 
 ## Credits

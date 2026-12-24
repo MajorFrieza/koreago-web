@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
 import { clearAfterText, resetProgress, type Progress } from '@/lib/progress'
 import { useKoreanVoice } from '@/lib/speech'
+import { SyllableBuilder } from './syllable-builder'
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
@@ -60,6 +61,7 @@ export function Dashboard({ progress, onOpen }: { progress: Progress; onOpen: (l
             })}
           </ol>
         </section>
+        <SyllableBuilder />
       </div>
       <aside className="study-rail" aria-label="Your learning stats">
         <ProgressCard progress={progress} />
@@ -126,7 +128,7 @@ export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: 
     <div className="study-main">
       <section className="practice-feature">
         <span className="small-icon tone-violet"><Target size={21} aria-hidden="true" /></span>
-        <h2>Mixed review</h2><p>Ten questions, one from each lesson. A little bit of everything.</p>
+        <h2>Mixed review</h2><p>{lessons.length} questions, one from each lesson. A little bit of everything.</p>
         <button className="button-primary" onClick={() => onStart('review')}>Start review <ArrowRight size={17} aria-hidden="true" /></button>
       </section>
       <section className="practice-feature is-mistakes">

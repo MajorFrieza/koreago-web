@@ -22,3 +22,26 @@ export function spokenForm(text: string) {
 
 /** True for a single Hangul vowel letter such as ㅏ. */
 export const isVowel = (letter: string) => vowels.includes(letter)
+
+/* ---------- Building syllable blocks ---------- */
+
+/** The 14 basic consonants, with how each is romanized at the start of a syllable (ㅇ is silent there). */
+export const basicConsonants: [letter: string, reading: string][] = [
+  ['ㄱ', 'g'], ['ㄴ', 'n'], ['ㄷ', 'd'], ['ㄹ', 'r'], ['ㅁ', 'm'], ['ㅂ', 'b'], ['ㅅ', 's'],
+  ['ㅇ', ''], ['ㅈ', 'j'], ['ㅊ', 'ch'], ['ㅋ', 'k'], ['ㅌ', 't'], ['ㅍ', 'p'], ['ㅎ', 'h'],
+]
+
+/** The 10 basic vowels and their romanization. */
+export const basicVowels: [letter: string, reading: string][] = [
+  ['ㅏ', 'a'], ['ㅑ', 'ya'], ['ㅓ', 'eo'], ['ㅕ', 'yeo'], ['ㅗ', 'o'], ['ㅛ', 'yo'], ['ㅜ', 'u'], ['ㅠ', 'yu'], ['ㅡ', 'eu'], ['ㅣ', 'i'],
+]
+
+/** Tall vowels sit to the right of the consonant (가); the others are wide and sit below it (고). */
+export const sitsRight = (vowel: string) => 'ㅏㅐㅑㅒㅓㅔㅕㅖㅣ'.includes(vowel)
+
+/** Joins a consonant and a vowel into one syllable block: ㄱ + ㅏ → 가. */
+export function buildSyllable(consonant: string, vowel: string) {
+  const [, consonantReading = ''] = basicConsonants.find(([letter]) => letter === consonant) ?? []
+  const [, vowelReading = ''] = basicVowels.find(([letter]) => letter === vowel) ?? []
+  return { block: syllable(leadConsonants.indexOf(consonant), vowels.indexOf(vowel)), reading: consonantReading + vowelReading }
+}

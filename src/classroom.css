@@ -227,6 +227,37 @@
 .practice-feature.is-final { margin-top: 14px; background: #fdf6e6; border-color: #f3e5c3; }
 .practice-feature.is-listening { margin-top: 14px; background: #eaf6f0; border-color: #d3eadf; }
 .practice-feature.is-mistakes { margin-top: 14px; background: #fdf0ec; border-color: #f5ddd5; }
+/* Syllable builder */
+.syllable-builder { margin-top: 27px; padding: 24px; border: 1px solid var(--line); border-radius: 19px; background: var(--paper); }
+.syllable-builder h2, .syllable-builder h3 { display: flex; align-items: center; gap: 8px; }
+.syllable-builder h2 svg, .syllable-builder h3 svg { color: var(--plum); }
+.lesson-dialog .syllable-builder { margin: 22px 0 6px; padding: 18px; }
+.lesson-dialog .syllable-builder h3 { margin: 0 0 4px; font-size: 18px; font-weight: 640; }
+.lesson-dialog .picker-letters { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.builder-result { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-bottom: 18px; padding: 18px; border-radius: 15px; background: #f7f2ff; }
+.block-diagram { display: grid; gap: 4px; width: 92px; height: 92px; padding: 6px; border: 2px dashed #cdbdf0; border-radius: 12px; background: var(--paper); }
+.block-diagram.is-right { grid-template-columns: 1fr 1fr; }
+.block-diagram.is-below { grid-template-rows: 1fr 1fr; }
+.block-diagram span { display: grid; place-items: center; border-radius: 7px; font: 700 26px/1 'Noto Sans KR Variable', sans-serif; }
+.block-consonant { background: #eee7ff; color: #603eb7; }
+.block-vowel { background: #e3f2ec; color: #237659; }
+.builder-equals { color: var(--faint); font-size: 28px; font-weight: 600; }
+.builder-block { display: grid; justify-items: center; min-width: 92px; }
+.builder-block strong { font: 700 64px/1.1 'Noto Sans KR Variable', sans-serif; color: var(--ink); }
+.builder-block span { color: var(--muted); font-size: 15px; font-weight: 700; }
+.builder-explain { flex: 1 1 220px; }
+.builder-explain p { margin: 0 0 8px; color: var(--muted); }
+.builder-explain p:first-child { color: var(--ink); font-size: 18px; }
+.builder-explain .listen-button { margin: 4px 0 0; }
+.letter-picker + .letter-picker { margin-top: 14px; }
+.picker-label { display: block; margin-bottom: 8px; color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.picker-letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 7px; }
+.picker-letter { display: grid; justify-items: center; gap: 1px; padding: 7px 4px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); transition: background .18s, border-color .18s; }
+.picker-letter:hover { border-color: #cdbdf0; background: #faf7ff; }
+.picker-letter strong { font: 700 21px/1.2 'Noto Sans KR Variable', sans-serif; }
+.picker-letter span { color: var(--faint); font-size: 11px; }
+.picker-letter.is-selected { border-color: var(--plum); background: var(--plum); color: #fff; }
+.picker-letter.is-selected span { color: #e4dafb; }
 .mistakes-left { margin: -4px 0 20px; color: var(--muted); }
 .feature-note { color: var(--muted); font-size: 12px; }
 

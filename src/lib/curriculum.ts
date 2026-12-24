@@ -18,8 +18,8 @@ export type Lesson = {
   glyph: string
   tone: string
   tip: string
-  /** Illustrated lesson card from the original desktop app, in public/img/lessons/. */
-  image: string
+  /** Illustrated lesson card from the original desktop app, in public/img/lessons/. Lessons added since have none. */
+  image?: string
   words: Word[]
   questions: Question[]
 }
@@ -34,6 +34,16 @@ export const lessons: Lesson[] = [
       { prompt: 'What is the Korean alphabet called?', choices: ['Hangul', 'Hanja', 'Kanji'], correct: 'Hangul', note: 'Hangul (한글) is the name of the Korean alphabet.' },
       { prompt: 'Which letter makes the sound “n”?', choices: ['ㄱ', 'ㅏ', 'ㄴ'], correct: 'ㄴ', note: 'ㄴ makes the “n” sound, as in 나 (na).' },
       { prompt: 'ㄱ and ㅏ can be combined into one syllable block: 가.', choices: ['True', 'False'], correct: 'True', note: 'Write ㄱ on the left and ㅏ on the right.' },
+    ],
+  },
+  {
+    id: 'hangul-plus', title: 'More Hangul', summary: 'Learn the rest of the basic letters and build syllables.', minutes: 7, glyph: '글', tone: 'mint',
+    tip: 'Many letters grow from ones you know. An extra stroke adds a puff of air: ㄱ becomes ㅋ, ㄷ becomes ㅌ, ㅂ becomes ㅍ, and ㅈ becomes ㅊ. A second short stroke adds a y sound to a vowel, so ㅏ becomes ㅑ and ㅗ becomes ㅛ. Tall vowels like ㅏ sit to the right of the consonant, and wide ones like ㅗ sit below it.',
+    words: [['ㄹ', 'r / l', 'A consonant, between “r” and “l”'], ['ㅅ', 's', 'A consonant, as in “sun”'], ['ㅇ', 'silent / ng', 'Silent at the start of a syllable, “ng” at the end'], ['ㅈ', 'j', 'A consonant, as in “jam”'], ['ㅊ', 'ch', 'ㅈ with a puff of air, as in “church”'], ['ㅋ', 'k', 'ㄱ with a puff of air, as in “kite”'], ['ㅌ', 't', 'ㄷ with a puff of air, as in “top”'], ['ㅍ', 'p', 'ㅂ with a puff of air, as in “pen”'], ['ㅎ', 'h', 'A consonant, as in “hat”'], ['ㅑ', 'ya', 'ㅏ with a y sound, as in “yard”'], ['ㅕ', 'yeo', 'ㅓ with a y sound, as in “young”'], ['ㅛ', 'yo', 'ㅗ with a y sound, as in “yoga”'], ['ㅠ', 'yu', 'ㅜ with a y sound, as in “you”'], ['ㅡ', 'eu', 'A vowel, like “oo” with your lips spread'], ['하', 'ha', 'ㅎ + ㅏ, side by side'], ['요', 'yo', 'ㅇ + ㅛ, one above the other']],
+    questions: [
+      { prompt: 'Which letter is silent at the start of a syllable?', choices: ['ㅎ', 'ㅇ', 'ㅅ'], correct: 'ㅇ', note: 'ㅇ is silent at the start, so 아 is said just “a”. At the end of a syllable it sounds like “ng”.' },
+      { prompt: 'What sound does ㅑ make?', choices: ['yo', 'eo', 'ya'], correct: 'ya', note: 'A second short stroke adds a y sound: ㅏ (a) becomes ㅑ (ya).' },
+      { prompt: 'ㅋ is ㄱ with an extra stroke, said with a puff of air.', choices: ['True', 'False'], correct: 'True', note: 'An extra stroke adds air: ㄱ → ㅋ, ㄷ → ㅌ, ㅂ → ㅍ, ㅈ → ㅊ.' },
     ],
   },
   {
@@ -193,13 +203,16 @@ export function shuffle<T>(items: readonly T[], random = Math.random): T[] {
   return copy
 }
 
+/** Lessons about the alphabet itself: their "words" are letters, not vocabulary. */
+const hangulLessons = ['hangul', 'hangul-plus']
+
 /**
  * Builds a fresh listening quiz: the learner hears a word and picks its meaning.
  * Wrong choices come from the same lesson first, so they're plausible. The Hangul
- * lesson is left out because its letters share meanings ("A consonant"), so the choices wouldn't tell them apart.
+ * lessons are left out because their letters share meanings ("A consonant"), so the choices wouldn't tell them apart.
  */
 export function buildListeningQuiz(count = 10, random = Math.random): Question[] {
-  const pool = lessons.filter((lesson) => lesson.id !== 'hangul').flatMap((lesson) => lesson.words.map((word) => ({ lesson, word })))
+  const pool = lessons.filter((lesson) => !hangulLessons.includes(lesson.id)).flatMap((lesson) => lesson.words.map((word) => ({ lesson, word })))
   const everyMeaning = pool.map(({ word }) => word[2])
   return shuffle(pool, random).slice(0, count).map(({ lesson, word: [korean, reading, meaning] }) => {
     const sameLesson = shuffle(lesson.words.map((word) => word[2]), random)
@@ -214,16 +227,16 @@ export function buildListeningQuiz(count = 10, random = Math.random): Question[]
   })
 }
 
-/** The single letters taught in the Hangul lesson, such as ㄱ and ㅏ (not syllables like 가). */
-export const hangulLetters = () => (lessons.find((lesson) => lesson.id === 'hangul')?.words ?? []).filter(([korean]) => spokenForm(korean) !== korean)
+/** The single letters taught in the Hangul lessons, such as ㄱ and ㅏ (not syllables like 가). */
+export const hangulLetters = () => lessons.filter((lesson) => hangulLessons.includes(lesson.id)).flatMap((lesson) => lesson.words).filter(([korean]) => spokenForm(korean) !== korean)
 
 /**
- * Builds a "Which letter did you hear?" round: each Hangul letter is played by its sound, and the
+ * Builds a "Which letter did you hear?" round: `count` Hangul letters, each played by its sound. The
  * learner picks it from three letters of the same kind (consonants with consonants, vowels with vowels).
  */
-export function buildLetterQuiz(random = Math.random): Question[] {
+export function buildLetterQuiz(count = 10, random = Math.random): Question[] {
   const letters = hangulLetters()
-  return shuffle(letters, random).map(([letter, reading]) => {
+  return shuffle(letters, random).slice(0, count).map(([letter, reading]) => {
     const sameKind = letters.map(([other]) => other).filter((other) => other !== letter && isVowel(other) === isVowel(letter))
     const heard = spokenForm(letter)
     return {
@@ -232,9 +245,9 @@ export function buildLetterQuiz(random = Math.random): Question[] {
       koreanChoices: true,
       choices: shuffle([letter, ...shuffle(sameKind, random).slice(0, 2)], random),
       correct: letter,
-      note: isVowel(letter)
-        ? `${letter} makes the “${reading}” sound. You heard ${heard}: the silent ㅇ with ${letter}.`
-        : `${letter} makes the “${reading}” sound. You heard ${heard}: ${letter} with ㅏ.`,
+      note: letter === 'ㅇ' ? `ㅇ is silent at the start of a syllable. You heard ${heard}: ㅇ with ㅏ, said just “a”.`
+        : isVowel(letter) ? `${letter} makes the “${reading}” sound. You heard ${heard}: the silent ㅇ with ${letter}.`
+          : `${letter} makes the “${reading}” sound. You heard ${heard}: ${letter} with ㅏ.`,
     }
   })
 }
