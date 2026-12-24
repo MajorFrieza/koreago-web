@@ -8,7 +8,7 @@ KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app]
 
 **[Open the live site](https://majorfrieza.github.io/koreago-web/)**. No sign-up is needed: progress saves in your browser.
 
-![A tour of the app: the classroom dashboard, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, flipping Food & dining flashcards, the badges page, and back to the updated dashboard](docs/demo.webp)
+![A tour of the app: the classroom dashboard, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, a round of review your mistakes, flipping Food & dining flashcards, the badges page, and back to the updated dashboard](docs/demo.webp)
 
 <sub>Recorded at 1920 × 1080. [Download the MP4](docs/demo.mp4).</sub>
 
@@ -29,16 +29,14 @@ Taken from the live site with some sample progress. Select an image to see it at
 | ![Food & dining lesson dialog with a tip about 주세요 and a list of key words, each with a listen button, romanization and meaning](docs/screenshots/lesson.webp) | ![The same lesson scrolled down to its illustrated lesson card of Korean foods and restaurant phrases](docs/screenshots/lesson-card.webp) |
 | :-- | :-- |
 | **Lesson.** A tip, then the key words with romanization, meaning and a 🔊 button. | **Lesson card.** The illustrated card from the desktop app, which opens at full size. |
-| ![Practice page with a mixed review, listening practice with Listen to words and Hangul sounds buttons, the final test and recent quiz scores](docs/screenshots/practice.webp) | ![Flashcard for 김치, flipped to show gimchi and Kimchi, with Previous, listen and Next buttons](docs/screenshots/flashcard.webp) |
-| **Practice.** A mixed review, listening practice, the final test, flashcards, and a quiz for each lesson. | **Flashcards.** Tap to flip, listen, shuffle, or use the arrow keys. |
+| ![Practice page with a mixed review, review your mistakes with 3 questions to review, listening practice and recent quiz scores](docs/screenshots/practice.webp) | ![Flashcard for 김치, flipped to show gimchi and Kimchi, with Previous, listen and Next buttons](docs/screenshots/flashcard.webp) |
+| **Practice.** A mixed review, your mistakes to review, listening practice, the final test, flashcards, and a quiz for each lesson. | **Flashcards.** Tap to flip, listen, shuffle, or use the arrow keys. |
 | ![Listening question with a Play again button and the correct meaning chosen, with feedback](docs/screenshots/listening.webp) | ![Hangul sounds question “Which letter did you hear?” with ㄷ, ㄱ and ㅂ as choices, ㄷ answered correctly: “ㄷ makes the d sound. You heard 다”](docs/screenshots/letters.webp) |
 | **Listening practice.** Hear a word, then pick what it means. | **Hangul sounds.** Hear a letter’s sound, then pick the letter. |
 | ![Final test question “What sound does ㅏ make?” answered correctly, with feedback](docs/screenshots/quiz.webp) | ![Final test result: 19 of 20 correct, “Outstanding! So close to perfect!”, Gold star 95% and 95 XP earned](docs/screenshots/result.webp) |
 | **Quiz.** Instant feedback with a short explanation after each answer. | **Results.** A score, feedback and a Gold, Silver or Bronze star. |
-
-**Badges.** Six milestones, and an option to reset your progress.
-
-![Badges page with six badges, earned and not yet earned, and a Start over card](docs/screenshots/badges.webp)
+| ![Mistakes review question “What comes just before 열?” answered correctly with 아홉, question 1 of 3](docs/screenshots/mistakes.webp) | ![Badges page with six badges, earned and not yet earned, and a Start over card](docs/screenshots/badges.webp) |
+| **Review your mistakes.** Missed questions come back until you get them right twice in a row. | **Badges.** Six milestones, and an option to reset your progress. |
 
 ## Features
 
