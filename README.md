@@ -8,7 +8,7 @@ KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app]
 
 **[Open the live site](https://majorfrieza.github.io/koreago-web/)**. No sign-up is needed: progress saves in your browser.
 
-![A tour of the app: the classroom dashboard, opening the Colors lesson and scrolling through its words and illustrated lesson card, marking it complete, answering the lesson quiz, starting the final test, the badges page, and back to the updated dashboard](docs/demo.webp)
+![A tour of the app: the classroom dashboard, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, flipping Food & dining flashcards, the badges page, and back to the updated dashboard](docs/demo.webp)
 
 <sub>Recorded at 1920 × 1080. [Download the MP4](docs/demo.mp4).</sub>
 
@@ -20,17 +20,19 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 **On a phone.** The sidebar becomes tabs at the top, and every screen fits a small display.
 
-![Five phone screenshots: the classroom dashboard, a lesson's key words, the practice page, a quiz question with feedback, and the badges page](docs/screenshots/phones.webp)
+![Five phone screenshots: the classroom dashboard, a lesson's key words with listen buttons, the practice page, a flipped flashcard, and a listening question with feedback](docs/screenshots/phones.webp)
 
 **Classroom.** The next lesson, the learning path, your progress, streak and XP, and your badges.
 
 ![Classroom dashboard with the next lesson, Food & dining, a learning path with four lessons completed, a 40% progress ring, a 4-day streak, 105 XP and a badge preview](docs/screenshots/learn.webp)
 
-| ![Food & dining lesson dialog with a tip about 주세요 and a list of key words with romanization and meanings](docs/screenshots/lesson.webp) | ![The same lesson scrolled down to its illustrated lesson card of Korean foods and restaurant phrases](docs/screenshots/lesson-card.webp) |
+| ![Food & dining lesson dialog with a tip about 주세요 and a list of key words, each with a listen button, romanization and meaning](docs/screenshots/lesson.webp) | ![The same lesson scrolled down to its illustrated lesson card of Korean foods and restaurant phrases](docs/screenshots/lesson-card.webp) |
 | :-- | :-- |
-| **Lesson.** A tip, then the key words with romanization and meaning. | **Lesson card.** The illustrated card from the desktop app, which opens at full size. |
-| ![Practice page with a mixed review, the final test, recent quiz scores and practice by topic](docs/screenshots/practice.webp) | ![Final test question “What sound does ㅏ make?” answered correctly, with feedback](docs/screenshots/quiz.webp) |
-| **Practice.** A mixed review, the final test, and a quiz for each lesson. | **Quiz.** Instant feedback with a short explanation after each answer. |
+| **Lesson.** A tip, then the key words with romanization, meaning and a 🔊 button. | **Lesson card.** The illustrated card from the desktop app, which opens at full size. |
+| ![Practice page with a mixed review, listening practice, the final test and recent quiz scores](docs/screenshots/practice.webp) | ![Flashcard for 김치, flipped to show gimchi and Kimchi, with Previous, listen and Next buttons](docs/screenshots/flashcard.webp) |
+| **Practice.** A mixed review, listening practice, the final test, flashcards, and a quiz for each lesson. | **Flashcards.** Tap to flip, listen, shuffle, or use the arrow keys. |
+| ![Listening question with a Play again button and the correct meaning chosen, with feedback](docs/screenshots/listening.webp) | ![Final test question “What sound does ㅏ make?” answered correctly, with feedback](docs/screenshots/quiz.webp) |
+| **Listening practice.** Hear a word, then pick what it means. | **Quiz.** Instant feedback with a short explanation after each answer. |
 | ![Final test result: 19 of 20 correct, “Outstanding! So close to perfect!”, Gold star 95% and 95 XP earned](docs/screenshots/result.webp) | ![Badges page with six badges, earned and not yet earned, and a Start over card](docs/screenshots/badges.webp) |
 | **Results.** A score, feedback and a Gold, Silver or Bronze star. | **Badges.** Six milestones, and an option to reset your progress. |
 

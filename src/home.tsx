@@ -61,11 +61,13 @@ export function Home() {
     setDeck(null)
     setQuiz({ id, attemptId: crypto.randomUUID() })
     void navigate({ search: { view: 'practice' } })
+    window.scrollTo({ top: 0 })
   }
 
   function startFlashcards(lessonId: string) {
     setQuiz(null)
     setDeck(lessons.find((entry) => entry.id === lessonId) ?? null)
+    window.scrollTo({ top: 0 })
   }
 
   function resetSession() {
