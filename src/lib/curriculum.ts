@@ -20,6 +20,8 @@ export type Lesson = {
   tip: string
   /** Illustrated lesson card from the original desktop app, in public/img/lessons/. Lessons added since have none. */
   image?: string
+  /** Shows the syllable builder in the lesson. */
+  builder?: boolean
   words: Word[]
   questions: Question[]
 }
@@ -29,6 +31,7 @@ export const lessons: Lesson[] = [
     id: 'hangul', title: 'Meet Hangul', summary: 'Get to know the Korean alphabet.', minutes: 5, glyph: '한', tone: 'violet',
     tip: 'Hangul was created in 1443 by King Sejong the Great, and it is phonetic, so you can learn it quickly. Letters fit together in syllable blocks. Put ㄱ (g/k) next to ㅏ (a) and you get 가 (ga). Read the letters inside each block together.',
     image: 'img/lessons/hangul.webp',
+    builder: true,
     words: [['ㄱ', 'g / k', 'A consonant'], ['ㄴ', 'n', 'A consonant'], ['ㄷ', 'd', 'A consonant, as in “dog”'], ['ㅁ', 'm', 'A consonant, as in “man”'], ['ㅂ', 'b', 'A consonant, as in “box”'], ['ㅏ', 'a', 'A vowel, as in “father”'], ['ㅓ', 'eo', 'A vowel, as in “up”'], ['ㅗ', 'o', 'A vowel, as in “no”'], ['ㅜ', 'u', 'A vowel, as in “moon”'], ['ㅣ', 'i', 'A vowel, as in “feet”'], ['가', 'ga', 'ㄱ + ㅏ'], ['나', 'na', 'ㄴ + ㅏ']],
     questions: [
       { prompt: 'What is the Korean alphabet called?', choices: ['Hangul', 'Hanja', 'Kanji'], correct: 'Hangul', note: 'Hangul (한글) is the name of the Korean alphabet.' },
@@ -39,11 +42,23 @@ export const lessons: Lesson[] = [
   {
     id: 'hangul-plus', title: 'More Hangul', summary: 'Learn the rest of the basic letters and build syllables.', minutes: 7, glyph: '글', tone: 'mint',
     tip: 'Many letters grow from ones you know. An extra stroke adds a puff of air: ㄱ becomes ㅋ, ㄷ becomes ㅌ, ㅂ becomes ㅍ, and ㅈ becomes ㅊ. A second short stroke adds a y sound to a vowel, so ㅏ becomes ㅑ and ㅗ becomes ㅛ. Tall vowels like ㅏ sit to the right of the consonant, and wide ones like ㅗ sit below it.',
+    builder: true,
     words: [['ㄹ', 'r / l', 'A consonant, between “r” and “l”'], ['ㅅ', 's', 'A consonant, as in “sun”'], ['ㅇ', 'silent / ng', 'Silent at the start of a syllable, “ng” at the end'], ['ㅈ', 'j', 'A consonant, as in “jam”'], ['ㅊ', 'ch', 'ㅈ with a puff of air, as in “church”'], ['ㅋ', 'k', 'ㄱ with a puff of air, as in “kite”'], ['ㅌ', 't', 'ㄷ with a puff of air, as in “top”'], ['ㅍ', 'p', 'ㅂ with a puff of air, as in “pen”'], ['ㅎ', 'h', 'A consonant, as in “hat”'], ['ㅑ', 'ya', 'ㅏ with a y sound, as in “yard”'], ['ㅕ', 'yeo', 'ㅓ with a y sound, as in “young”'], ['ㅛ', 'yo', 'ㅗ with a y sound, as in “yoga”'], ['ㅠ', 'yu', 'ㅜ with a y sound, as in “you”'], ['ㅡ', 'eu', 'A vowel, like “oo” with your lips spread'], ['하', 'ha', 'ㅎ + ㅏ, side by side'], ['요', 'yo', 'ㅇ + ㅛ, one above the other']],
     questions: [
       { prompt: 'Which letter is silent at the start of a syllable?', choices: ['ㅎ', 'ㅇ', 'ㅅ'], correct: 'ㅇ', note: 'ㅇ is silent at the start, so 아 is said just “a”. At the end of a syllable it sounds like “ng”.' },
       { prompt: 'What sound does ㅑ make?', choices: ['yo', 'eo', 'ya'], correct: 'ya', note: 'A second short stroke adds a y sound: ㅏ (a) becomes ㅑ (ya).' },
       { prompt: 'ㅋ is ㄱ with an extra stroke, said with a puff of air.', choices: ['True', 'False'], correct: 'True', note: 'An extra stroke adds air: ㄱ → ㅋ, ㄷ → ㅌ, ㅂ → ㅍ, ㅈ → ㅊ.' },
+    ],
+  },
+  {
+    id: 'batchim', title: 'Final sounds', summary: 'Close a syllable with a final consonant.', minutes: 7, glyph: '받', tone: 'butter',
+    tip: 'A syllable can end with a consonant, called 받침 (batchim). It sits at the bottom of the block: 하 + ㄴ = 한. At the end, the 14 basic consonants make only seven sounds: ㄱ and ㅋ say “k”; ㄷ ㅅ ㅈ ㅊ ㅌ and ㅎ say “t”; ㅂ and ㅍ say “p”; and ㄴ, ㄹ, ㅁ and ㅇ say “n”, “l”, “m” and “ng”.',
+    builder: true,
+    words: [['책', 'chaek', 'Book'], ['산', 'san', 'Mountain'], ['곧', 'got', 'Soon'], ['달', 'dal', 'Moon'], ['봄', 'bom', 'Spring (the season)'], ['집', 'jip', 'House, home'], ['강', 'gang', 'River'], ['옷', 'ot', 'Clothes'], ['낮', 'nat', 'Daytime'], ['꽃', 'kkot', 'Flower'], ['밭', 'bat', 'Field'], ['앞', 'ap', 'Front'], ['부엌', 'bueok', 'Kitchen']],
+    questions: [
+      { prompt: 'Where does a final consonant go in a syllable block?', choices: ['On the left', 'At the bottom', 'On top'], correct: 'At the bottom', note: 'The final consonant (받침) sits under the rest of the block: 하 + ㄴ = 한.' },
+      { prompt: 'At the end of a syllable, ㅅ sounds like…', choices: ['s', 'ng', 't'], correct: 't', note: 'ㄷ ㅅ ㅈ ㅊ ㅌ ㅎ all sound like “t” at the end, so 옷 (clothes) is said “ot”.' },
+      { prompt: 'Type the word for “river” (Hangul or romanization).', accepted: ['강', 'gang'], correct: '강 (gang)', note: 'ㅇ is silent at the start but says “ng” at the end: 강.' },
     ],
   },
   {

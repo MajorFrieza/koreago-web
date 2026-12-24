@@ -2,7 +2,7 @@
 
 [![Deploy to GitHub Pages](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml/badge.svg)](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml)
 
-A friendly way to start learning Korean in the browser. Eleven short lessons go from your first Hangul letter to asking simple questions. Each lesson has key words with romanization and a tip, and most have an illustrated lesson card. A syllable builder shows how letters join into blocks. Learners practice with quizzes and a 20-question final test, and collect XP, streaks and badges along the way.
+A friendly way to start learning Korean in the browser. Twelve short lessons go from your first Hangul letter to asking simple questions. Each lesson has key words with romanization and a tip, and most have an illustrated lesson card. A syllable builder shows how letters join into blocks, final consonants included. Learners practice with quizzes and a 20-question final test, and collect XP, streaks and badges along the way.
 
 KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app](https://github.com/MajorFrieza/Language-Learning-app).
 
@@ -44,8 +44,8 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 ## Features
 
-- **Eleven beginner lessons:** two on Hangul (all 14 basic consonants and 10 basic vowels), then greetings, numbers 1–10, colors, food and dining, family, days of the week, everyday verbs, adjectives, and question words. That's 115 words, letters and phrases in all.
-- **Syllable builder:** pick a consonant and a vowel and watch them join into one block (ㄱ + ㅏ = 가), with the romanization, the sound, and whether the vowel sits to the right or below. It's on the Learn page and in both Hangul lessons.
+- **Twelve beginner lessons:** three on Hangul (all 14 basic consonants, 10 basic vowels and final consonants), then greetings, numbers 1–10, colors, food and dining, family, days of the week, everyday verbs, adjectives, and question words. That's 128 words, letters and phrases in all.
+- **Syllable builder:** pick a consonant, a vowel and an optional final consonant and watch them join into one block (ㄱ + ㅏ = 가, ㅎ + ㅏ + ㄴ = 한). It shows the romanization, plays the sound, and explains where each letter sits and how a final consonant sounds (ㅅ at the end says “t”). It's on the Learn page and in all three Hangul lessons.
 - **Lesson content:** every word comes with Hangul, romanization and an English meaning, plus a "Good to know" tip. The lessons from the desktop app also have an illustrated lesson card.
 - **Audio pronunciation:** a speaker button beside every word reads it aloud in Korean, using the browser's built-in Korean voice (in Chrome, Edge and Safari). If the device has no Korean voice, the lesson says how to get one.
 - **Quizzes by topic:** three questions per lesson, with multiple choice, true or false, and typed answers. Typed answers accept Hangul or romanization.

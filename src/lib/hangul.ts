@@ -3,7 +3,9 @@
 // Hangul letters in the order Unicode uses to build syllable blocks.
 export const leadConsonants = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
 export const vowels = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
-const syllable = (consonant: number, vowel: number) => String.fromCharCode(0xac00 + (consonant * 21 + vowel) * 28)
+// Final consonants (받침) in Unicode order; slot 0 is "no final consonant".
+const finalConsonants = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ']
+const syllable = (consonant: number, vowel: number, final = 0) => String.fromCharCode(0xac00 + (consonant * 21 + vowel) * 28 + final)
 
 /**
  * What to say aloud for some Korean text. Speech engines read a lone letter by its name
@@ -36,12 +38,27 @@ export const basicVowels: [letter: string, reading: string][] = [
   ['ㅏ', 'a'], ['ㅑ', 'ya'], ['ㅓ', 'eo'], ['ㅕ', 'yeo'], ['ㅗ', 'o'], ['ㅛ', 'yo'], ['ㅜ', 'u'], ['ㅠ', 'yu'], ['ㅡ', 'eu'], ['ㅣ', 'i'],
 ]
 
+/**
+ * The 14 basic consonants as final consonants (받침), with the sound each makes at the end of a
+ * syllable. They make only seven sounds there: ㄷ ㅅ ㅈ ㅊ ㅌ ㅎ all end in "t", for example.
+ */
+export const basicFinals: [letter: string, reading: string][] = [
+  ['ㄱ', 'k'], ['ㄴ', 'n'], ['ㄷ', 't'], ['ㄹ', 'l'], ['ㅁ', 'm'], ['ㅂ', 'p'], ['ㅅ', 't'],
+  ['ㅇ', 'ng'], ['ㅈ', 't'], ['ㅊ', 't'], ['ㅋ', 'k'], ['ㅌ', 't'], ['ㅍ', 'p'], ['ㅎ', 't'],
+]
+
 /** Tall vowels sit to the right of the consonant (가); the others are wide and sit below it (고). */
 export const sitsRight = (vowel: string) => 'ㅏㅐㅑㅒㅓㅔㅕㅖㅣ'.includes(vowel)
 
-/** Joins a consonant and a vowel into one syllable block: ㄱ + ㅏ → 가. */
-export function buildSyllable(consonant: string, vowel: string) {
-  const [, consonantReading = ''] = basicConsonants.find(([letter]) => letter === consonant) ?? []
-  const [, vowelReading = ''] = basicVowels.find(([letter]) => letter === vowel) ?? []
-  return { block: syllable(leadConsonants.indexOf(consonant), vowels.indexOf(vowel)), reading: consonantReading + vowelReading }
+const readingOf = (letters: [string, string][], letter: string) => letters.find(([entry]) => entry === letter)?.[1] ?? ''
+
+/** Joins a consonant, a vowel and an optional final consonant into one syllable block: ㄱ + ㅏ → 가, ㅎ + ㅏ + ㄴ → 한. */
+export function buildSyllable(consonant: string, vowel: string, final = '') {
+  return {
+    block: syllable(leadConsonants.indexOf(consonant), vowels.indexOf(vowel), Math.max(0, finalConsonants.indexOf(final))),
+    reading: readingOf(basicConsonants, consonant) + readingOf(basicVowels, vowel) + readingOf(basicFinals, final),
+  }
 }
+
+/** The sound a basic consonant makes at the end of a syllable, such as "t" for ㅅ. */
+export const finalSound = (letter: string) => readingOf(basicFinals, letter)

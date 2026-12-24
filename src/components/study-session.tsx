@@ -59,7 +59,7 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
             </div>
             <span>{meaning}</span>
           </li>)}</ul>
-          {teachesLetters && <SyllableBuilder headingLevel={3} />}
+          {lesson.builder && <SyllableBuilder headingLevel={3} />}
           {image && <>
             <h3 className="word-heading"><ImageIcon size={18} aria-hidden="true" /> Lesson card</h3>
             <a className="lesson-card" href={image} target="_blank" rel="noreferrer">

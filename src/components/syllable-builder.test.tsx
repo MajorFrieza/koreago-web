@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { basicConsonants, basicVowels, buildSyllable, sitsRight } from '@/lib/hangul'
+import { basicConsonants, basicFinals, basicVowels, buildSyllable, finalSound, sitsRight } from '@/lib/hangul'
+import { lessons } from '@/lib/curriculum'
 import { fakeVoice, mockSpeech } from '@/test/speech-mock'
 import { SyllableBuilder } from './syllable-builder'
 
@@ -21,6 +22,26 @@ describe('building syllables', () => {
     const blocks = basicConsonants.flatMap(([consonant]) => basicVowels.map(([vowel]) => buildSyllable(consonant, vowel).block))
     expect(new Set(blocks).size).toBe(140)
     blocks.forEach((block) => expect(block).toMatch(/^[가-힣]$/))
+  })
+
+  it('adds a final consonant at the bottom, with its end sound', () => {
+    expect(buildSyllable('ㅎ', 'ㅏ', 'ㄴ')).toEqual({ block: '한', reading: 'han' })
+    expect(buildSyllable('ㅂ', 'ㅏ', 'ㅂ')).toEqual({ block: '밥', reading: 'bap' })
+    expect(buildSyllable('ㅇ', 'ㅗ', 'ㅅ')).toEqual({ block: '옷', reading: 'ot' })
+    expect(buildSyllable('ㄱ', 'ㅏ', 'ㅇ')).toEqual({ block: '강', reading: 'gang' })
+    expect(buildSyllable('ㄱ', 'ㅏ', '')).toEqual({ block: '가', reading: 'ga' })
+  })
+
+  it('gives the 14 finals only seven end sounds', () => {
+    expect(basicFinals.map(([letter]) => letter)).toEqual(basicConsonants.map(([letter]) => letter))
+    expect(new Set(basicFinals.map(([, sound]) => sound))).toEqual(new Set(['k', 'n', 't', 'l', 'm', 'p', 'ng']))
+    expect(['ㄷ', 'ㅅ', 'ㅈ', 'ㅊ', 'ㅌ', 'ㅎ'].map(finalSound)).toEqual(['t', 't', 't', 't', 't', 't'])
+    const blocks = basicConsonants.flatMap(([c]) => basicVowels.flatMap(([v]) => basicFinals.map(([f]) => buildSyllable(c, v, f).block)))
+    expect(new Set(blocks).size).toBe(14 * 10 * 14)
+  })
+
+  it('appears in the three alphabet lessons', () => {
+    expect(lessons.filter((lesson) => lesson.builder).map((lesson) => lesson.id)).toEqual(['hangul', 'hangul-plus', 'batchim'])
   })
 
   it('knows which vowels sit to the right and which sit below', () => {
@@ -45,6 +66,21 @@ describe('syllable builder', () => {
     await user.click(screen.getByRole('button', { name: /Playing…|Listen to 모/ }))
     expect(spoken).toHaveLength(count + 1)
     expect(spoken.at(-1)).toMatchObject({ text: '모' })
+  })
+
+  it('closes the syllable with a final consonant and explains its sound', async () => {
+    const spoken = mockSpeech([fakeVoice('Google 한국의', 'ko-KR')])
+    const user = userEvent.setup()
+    render(<SyllableBuilder />)
+    expect(screen.getByRole('button', { name: 'No final consonant' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'ㅇ, silent' }))
+    await user.click(screen.getByRole('button', { name: 'ㅗ, o' }))
+    await user.click(screen.getByRole('button', { name: 'final ㅅ, t' }))
+    expect(spoken.at(-1)).toMatchObject({ text: '옷' })
+    expect(screen.getByText('ot')).toBeInTheDocument()
+    expect(screen.getByText(/ㅅ is the final consonant \(받침\), so it goes at the bottom, where it says “t”, not “s”/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'No final consonant' }))
+    expect(spoken.at(-1)).toMatchObject({ text: '오' })
   })
 
   it('explains the silent ㅇ and works without a voice', async () => {
