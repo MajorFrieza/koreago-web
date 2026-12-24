@@ -15,14 +15,19 @@ export function findKoreanVoice(voices: SpeechSynthesisVoice[]) {
 export function speakKorean(text: string, voice: SpeechSynthesisVoice, onEnd?: () => void) {
   const synth = getSynth()
   if (!synth) return
-  synth.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'ko-KR'
-  utterance.voice = voice
-  utterance.rate = 0.85
-  utterance.onend = () => onEnd?.()
-  utterance.onerror = () => onEnd?.()
-  synth.speak(utterance)
+  // Speech is a nice extra: if the browser's speech engine fails, carry on silently.
+  try {
+    synth.cancel()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = 'ko-KR'
+    utterance.voice = voice
+    utterance.rate = 0.85
+    utterance.onend = () => onEnd?.()
+    utterance.onerror = () => onEnd?.()
+    synth.speak(utterance)
+  } catch {
+    onEnd?.()
+  }
 }
 
 export function stopSpeaking() {

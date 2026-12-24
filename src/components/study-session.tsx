@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
+import { buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
 import { getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
 import { speakKorean, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 
@@ -74,8 +74,11 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
 }
 
 export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; onExit: () => void; onSave: (next: Progress) => void }) {
-  const questions = getQuestions(id)
+  // Listening practice picks new words each time; other quizzes are fixed.
+  const [questions] = useState(() => (id === 'listening' ? buildListeningQuiz() : getQuestions(id)))
   const title = quizTitles[id]
+  const { voice, status: voiceStatus } = useKoreanVoice()
+  const [playing, setPlaying] = useState(false)
   const [answers, setAnswers] = useState<string[]>([])
   const [step, setStep] = useState(0)
   const [input, setInput] = useState('')
@@ -92,6 +95,24 @@ export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; on
     heading.current?.focus()
   }, [step, saved])
 
+  // Play each listening question as soon as it appears.
+  useEffect(() => {
+    const audio = 'audio' in questions[step] ? questions[step].audio : undefined
+    if (!audio || !voice) return
+    let ended = false
+    speakKorean(audio, voice, () => { ended = true; setPlaying(false) })
+    const started = setTimeout(() => { if (!ended) setPlaying(true) }, 0)
+    return () => { clearTimeout(started); stopSpeaking() }
+  }, [questions, step, voice])
+
+  function play(text: string) {
+    if (!voice) return
+    setPlaying(true)
+    speakKorean(text, voice, () => setPlaying(false))
+  }
+
+  const audio = !saved && 'audio' in question ? question.audio : undefined
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!checked) {
@@ -105,7 +126,7 @@ export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; on
     }
     setError(false)
     try {
-      onSave(saveQuiz(id, answers))
+      onSave(saveQuiz(id, answers, questions))
       setSaved(true)
     } catch {
       setError(true)
@@ -126,6 +147,12 @@ export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; on
       <span className="eyebrow"><Target size={16} aria-hidden="true" /> {title}</span>
       <div className="quiz-steps"><span>QUESTION {step + 1} OF {questions.length}</span><progress aria-label="Quiz progress" value={step + (checked ? 1 : 0)} max={questions.length} /></div>
       <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>
+      {audio && (voiceStatus === 'ready'
+        ? <button type="button" className={`listen-button${playing ? ' is-speaking' : ''}`} onClick={() => play(audio)}>
+          <Volume2 size={22} aria-hidden="true" />{playing ? 'Playing…' : 'Play again'}</button>
+        : voiceStatus === 'unavailable'
+          ? <p className="audio-note"><VolumeX size={16} aria-hidden="true" />No Korean voice on this device, so here’s the word to read instead: <strong lang="ko">{audio}</strong></p>
+          : null)}
       <form onSubmit={submit}>
         {'choices' in question ? <fieldset className="quiz-choices" disabled={checked}>
           <legend className="sr-only">Choose an answer</legend>

@@ -5,20 +5,7 @@ import { LessonDialog } from '@/components/study-session'
 import { lessons } from './curriculum'
 import { findKoreanVoice } from './speech'
 
-const voice = (name: string, lang: string) => ({ name, lang, localService: true, default: false, voiceURI: name }) as SpeechSynthesisVoice
-
-function mockSpeech(voices: SpeechSynthesisVoice[]) {
-  const spoken: SpeechSynthesisUtterance[] = []
-  vi.stubGlobal('speechSynthesis', {
-    getVoices: () => voices,
-    speak: vi.fn((utterance: SpeechSynthesisUtterance) => spoken.push(utterance)),
-    cancel: vi.fn(),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  })
-  vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; lang = ''; voice = null; rate = 1; constructor(text: string) { this.text = text } })
-  return spoken
-}
+import { fakeVoice as voice, mockSpeech } from '@/test/speech-mock'
 
 const openLesson = () => render(<LessonDialog lesson={lessons[1]} completed={false} onClose={() => {}} onRestoreFocus={() => {}} onSave={() => {}} onPractice={() => {}} />)
 

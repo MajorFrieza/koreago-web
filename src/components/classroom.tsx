@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Layers, LockKeyhole, Play, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Play, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
 import { resetProgress, type Progress } from '@/lib/progress'
+import { useKoreanVoice } from '@/lib/speech'
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
@@ -119,13 +120,22 @@ export function BadgeGallery({ progress, onReset }: { progress: Progress; onRese
   </>
 }
 
-export function PracticeLibrary({ onStart, progress }: { onStart: (id: string) => void; progress: Progress }) {
+export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: (id: string) => void; onFlashcards: (lessonId: string) => void; progress: Progress }) {
+  const { status: voiceStatus } = useKoreanVoice()
   return <div className="study-grid">
     <div className="study-main">
       <section className="practice-feature">
         <span className="small-icon tone-violet"><Target size={21} aria-hidden="true" /></span>
         <h2>Mixed review</h2><p>Ten questions, one from each lesson. A little bit of everything.</p>
         <button className="button-primary" onClick={() => onStart('review')}>Start review <ArrowRight size={17} aria-hidden="true" /></button>
+      </section>
+      <section className="practice-feature is-listening">
+        <span className="small-icon tone-mint"><Headphones size={21} aria-hidden="true" /></span>
+        <h2>Listening practice</h2><p>Hear ten words from across the lessons and pick what each one means. New words every time.</p>
+        <div className="final-meta">
+          <button className="button-primary" onClick={() => onStart('listening')} disabled={voiceStatus === 'loading'}>Start listening <ArrowRight size={17} aria-hidden="true" /></button>
+          {voiceStatus === 'unavailable' && <span className="feature-note">No Korean voice on this device, so the words will be shown instead.</span>}
+        </div>
       </section>
       <section className="practice-feature is-final">
         <span className="small-icon tone-butter"><GraduationCap size={21} aria-hidden="true" /></span>
@@ -134,6 +144,15 @@ export function PracticeLibrary({ onStart, progress }: { onStart: (id: string) =
           <button className="button-primary" onClick={() => onStart('final')}>Take the test <ArrowRight size={17} aria-hidden="true" /></button>
           {progress.bestFinalPercent > 0 && <span className="count-pill"><Trophy size={14} aria-hidden="true" />Best score: {progress.bestFinalPercent}%</span>}
         </div>
+      </section>
+      <section className="path-section" aria-labelledby="flashcards-title">
+        <div className="section-heading"><div><h2 id="flashcards-title">Flashcards</h2><p>Flip through a lesson’s words, and listen to each one.</p></div></div>
+        <ul className="flashcard-decks">
+          {lessons.map((lesson) => <li key={lesson.id}><button className="deck-button" onClick={() => onFlashcards(lesson.id)}>
+            <span className={`lesson-glyph tone-${lesson.tone}`} aria-hidden="true">{lesson.glyph}</span>
+            <span><strong>{lesson.title}</strong><span>{lesson.words.length} cards</span></span>
+          </button></li>)}
+        </ul>
       </section>
       <section className="path-section" aria-labelledby="topic-title">
         <div className="section-heading"><div><h2 id="topic-title">Practice by topic</h2><p>Three questions per lesson, with feedback as you go.</p></div></div>

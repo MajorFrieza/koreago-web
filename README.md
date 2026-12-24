@@ -41,6 +41,8 @@ Taken from the live site with some sample progress. Select an image to see it at
 - **Audio pronunciation:** a speaker button beside every word reads it aloud in Korean, using the browser's built-in Korean voice (in Chrome, Edge and Safari). If the device has no Korean voice, the lesson says how to get one.
 - **Quizzes by topic:** three questions per lesson, with multiple choice, true or false, and typed answers. Typed answers accept Hangul or romanization.
 - **Mixed review:** ten questions, one from each lesson.
+- **Listening practice:** hear ten words from across the lessons and pick what each one means, with new words every time. On a device without a Korean voice, the word is shown instead.
+- **Flashcards:** flip through any lesson's words, with Korean on the front and the reading and meaning on the back. Each card can be read aloud, the deck can be shuffled, and the arrow keys move between cards.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
 - **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and six badges, including a Gold Star for 80% or more on the final test.
 - **No account needed:** progress saves in the browser and stays in sync across open tabs. Learners can reset it from the Badges page.

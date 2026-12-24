@@ -1,6 +1,7 @@
 export type Word = [korean: string, reading: string, meaning: string]
 
-type ChoiceQuestion = { prompt: string; choices: string[]; correct: string; note: string }
+/** `audio` is Korean text read aloud for a listening question; the learner hears it instead of reading it. */
+type ChoiceQuestion = { prompt: string; choices: string[]; correct: string; note: string; audio?: string }
 type TypedQuestion = { prompt: string; accepted: string[]; correct: string; note: string }
 export type Question = ChoiceQuestion | TypedQuestion
 
@@ -160,6 +161,7 @@ export const finalTest: Question[] = [
 export const quizTitles: Record<string, string> = {
   review: 'Mixed review',
   final: 'Final test',
+  listening: 'Listening practice',
   ...Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.title])),
 }
 
@@ -173,4 +175,34 @@ export function isCorrect(question: Question, answer: string) {
   const normalized = answer.trim().normalize('NFC').toLowerCase()
   const allowed = 'accepted' in question ? question.accepted : [question.correct]
   return allowed.some((value) => value.normalize('NFC').toLowerCase() === normalized)
+}
+
+export function shuffle<T>(items: readonly T[], random = Math.random): T[] {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+/**
+ * Builds a fresh listening quiz: the learner hears a word and picks its meaning.
+ * Wrong choices come from the same lesson first, so they're plausible. The Hangul
+ * lesson is left out because its single letters are read by their names.
+ */
+export function buildListeningQuiz(count = 10, random = Math.random): Question[] {
+  const pool = lessons.filter((lesson) => lesson.id !== 'hangul').flatMap((lesson) => lesson.words.map((word) => ({ lesson, word })))
+  const everyMeaning = pool.map(({ word }) => word[2])
+  return shuffle(pool, random).slice(0, count).map(({ lesson, word: [korean, reading, meaning] }) => {
+    const sameLesson = shuffle(lesson.words.map((word) => word[2]), random)
+    const wrong = [...new Set([...sameLesson, ...shuffle(everyMeaning, random)])].filter((choice) => choice !== meaning).slice(0, 2)
+    return {
+      prompt: 'Listen, then choose what it means.',
+      audio: korean,
+      choices: shuffle([meaning, ...wrong], random),
+      correct: meaning,
+      note: `${korean} (${reading}) means “${meaning}.”`,
+    }
+  })
 }

@@ -87,8 +87,8 @@ export function saveLesson(lessonId: string): Progress {
   return summarize(store)
 }
 
-export function saveQuiz(quizId: string, answers: string[]): Progress {
-  const questions = getQuestions(quizId)
+/** Saves a finished quiz. Pass `questions` for quizzes generated on the fly, such as listening practice. */
+export function saveQuiz(quizId: string, answers: string[], questions = getQuestions(quizId)): Progress {
   if (!questions.length || answers.length !== questions.length) throw new Error('Incomplete quiz')
   const score = questions.filter((question, index) => isCorrect(question, answers[index])).length
   const store = load()

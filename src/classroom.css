@@ -224,6 +224,46 @@
 .lesson-dialog a:focus-visible { outline: 3px solid #7754d4; outline-offset: 3px; }
 
 .practice-feature.is-final { margin-top: 14px; background: #fdf6e6; border-color: #f3e5c3; }
+.practice-feature.is-listening { margin-top: 14px; background: #eaf6f0; border-color: #d3eadf; }
+.feature-note { color: var(--muted); font-size: 12px; }
+
+/* Flashcard decks */
+.flashcard-decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 9px; }
+.deck-button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 66px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); text-align: left; transition: background .18s, border-color .18s; }
+.deck-button:hover { border-color: #cdb9f0; background: #fbf8ff; }
+.deck-button .lesson-glyph { width: 42px; height: 42px; font-size: 16px; }
+.deck-button > span:last-child { display: grid; min-width: 0; }
+.deck-button strong { font: 630 15px/1.2 var(--heading); }
+.deck-button > span:last-child > span { color: var(--muted); font-size: 12px; }
+
+/* Flashcards */
+.flashcard { display: block; width: 100%; margin: 4px 0 18px; perspective: 1200px; border-radius: 18px; background: none; }
+.flashcard-inner { position: relative; display: grid; min-height: 260px; transition: transform .5s cubic-bezier(.2, .7, .2, 1); transform-style: preserve-3d; }
+.flashcard.is-flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-face { grid-area: 1 / 1; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 28px 20px; border: 1px solid #e3d8f7; border-radius: 18px; backface-visibility: hidden; text-align: center; }
+.flashcard-front { background: linear-gradient(160deg, #f7f2ff, #efe7ff); }
+.flashcard-back { background: #fff; transform: rotateY(180deg); }
+.flashcard-face strong { font: 700 clamp(38px, 7vw, 60px)/1.2 'Noto Sans KR Variable', sans-serif; color: var(--ink); }
+.flashcard-back strong { font-size: clamp(28px, 5vw, 40px); }
+.flashcard-face small { color: var(--faint); font-size: 12px; font-weight: 650; letter-spacing: .04em; }
+.flashcard-back em { color: var(--plum); font-size: 16px; font-style: normal; font-weight: 650; }
+.flashcard-back span { font: 600 clamp(20px, 3vw, 26px)/1.3 var(--heading); }
+.flashcard:hover .flashcard-face { border-color: #cdb9f0; }
+.flashcard:focus-visible { outline: 3px solid #7754d4; outline-offset: 3px; }
+.flashcard-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.flashcard-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.flashcard-hint { margin-left: auto; color: var(--faint); font-size: 12px; }
+.speak-button.is-large { width: 46px; height: 46px; border-radius: 12px; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.quiz-result .result-actions .button-primary { margin-top: 0; }
+
+/* Listening questions */
+.listen-button { display: inline-flex; align-items: center; gap: 9px; margin: -4px 0 18px; padding: 12px 18px; border: 1px solid #cfe6da; border-radius: 12px; background: #eaf6f0; color: #1f6b50; font-size: 14px; font-weight: 750; transition: background .18s; }
+.listen-button:hover { background: #dcefe5; }
+.listen-button.is-speaking { background: #237659; border-color: #237659; color: #fff; }
+.classroom .listen-button:focus-visible { outline: 3px solid #7754d4; outline-offset: 3px; }
+.quiz-card .audio-note { margin: -4px 0 16px; font-size: 13px; }
+.quiz-card .audio-note strong { color: var(--ink); font: 700 18px/1.2 'Noto Sans KR Variable', sans-serif; }
 .final-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 .reset-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 24px; padding: 17px; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); }
@@ -296,6 +336,11 @@
   .dialog-header, .dialog-body, .dialog-footer { padding-inline: 13px; }
   .dialog-actions :is(.button-primary, .button-secondary) { min-height: 40px; padding-inline: 9px; font-size: 12px; }
   .quiz-card h1 { scroll-margin-top: 108px; }
+}
+
+@media (max-width: 620px) {
+  .flashcard-inner { min-height: 220px; }
+  .flashcard-hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

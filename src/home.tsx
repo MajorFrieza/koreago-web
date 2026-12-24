@@ -2,8 +2,9 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { BookOpen, Compass, GraduationCap, Medal, Sparkles, Target } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Dashboard, BadgeGallery, PracticeLibrary } from '@/components/classroom'
+import { Flashcards } from '@/components/flashcards'
 import { LessonDialog, Quiz } from '@/components/study-session'
-import type { Lesson } from '@/lib/curriculum'
+import { lessons, type Lesson } from '@/lib/curriculum'
 import { readProgress, storageKey, type Progress } from '@/lib/progress'
 
 export type View = 'learn' | 'practice' | 'badges'
@@ -35,6 +36,7 @@ export function Home() {
   const [progress, setProgress] = useState(readProgress)
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [quiz, setQuiz] = useState<{ id: string; attemptId: string } | null>(null)
+  const [deck, setDeck] = useState<Lesson | null>(null)
   const lessonTrigger = useRef<HTMLElement | null>(null)
 
   // Keep progress in sync when KoreaGo is open in more than one tab.
@@ -56,12 +58,19 @@ export function Home() {
   function startQuiz(id: string) {
     lessonTrigger.current = null
     setLesson(null)
+    setDeck(null)
     setQuiz({ id, attemptId: crypto.randomUUID() })
     void navigate({ search: { view: 'practice' } })
   }
 
+  function startFlashcards(lessonId: string) {
+    setQuiz(null)
+    setDeck(lessons.find((entry) => entry.id === lessonId) ?? null)
+  }
+
   function resetSession() {
     setQuiz(null)
+    setDeck(null)
     setLesson(null)
   }
 
@@ -105,10 +114,12 @@ export function Home() {
             <Intro label="KOREAN FOUNDATIONS" title="Your Korean journey." body="From your first Hangul letter to your first conversation." />
             <Dashboard progress={progress} onOpen={openLesson} />
           </>}
-          {view === 'practice' && (quiz ? <Quiz key={quiz.attemptId} {...quiz} onExit={() => setQuiz(null)} onSave={updateProgress} /> : <>
-            <Intro label="KOREAN PRACTICE" title="Make it stick." body="Revisit a lesson or mix topics to see what you remember." />
-            <PracticeLibrary onStart={startQuiz} progress={progress} />
-          </>)}
+          {view === 'practice' && (quiz ? <Quiz key={quiz.attemptId} {...quiz} onExit={() => setQuiz(null)} onSave={updateProgress} />
+            : deck ? <Flashcards key={deck.id} lesson={deck} onExit={() => setDeck(null)} onPractice={() => startQuiz(deck.id)} />
+            : <>
+              <Intro label="KOREAN PRACTICE" title="Make it stick." body="Revisit a lesson, flip through flashcards, or train your ear." />
+              <PracticeLibrary onStart={startQuiz} onFlashcards={startFlashcards} progress={progress} />
+            </>)}
           {view === 'badges' && <>
             <Intro label="YOUR MILESTONES" title="Little wins, big steps." body="Collect badges as you learn, practice, and keep showing up." />
             <BadgeGallery progress={progress} onReset={updateProgress} />
