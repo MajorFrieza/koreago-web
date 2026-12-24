@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LessonDialog } from '@/components/study-session'
 import { lessons } from './curriculum'
-import { findKoreanVoice } from './speech'
+import { findKoreanVoice, spokenForm } from './speech'
 
 import { fakeVoice as voice, mockSpeech } from '@/test/speech-mock'
 
@@ -26,6 +26,26 @@ describe('Korean pronunciation', () => {
     expect(buttons).toHaveLength(lessons[1].words.length)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Listen to 안녕하세요' }))
     expect(spoken.at(-1)).toMatchObject({ text: '안녕하세요', lang: 'ko-KR' })
+  })
+
+  it('says single letters by their sound, not their name', () => {
+    expect(spokenForm('ㅏ')).toBe('아')
+    expect(spokenForm('ㅓ')).toBe('어')
+    expect(spokenForm('ㅣ')).toBe('이')
+    expect(spokenForm('ㄱ')).toBe('가')
+    expect(spokenForm('ㄴ')).toBe('나')
+    expect(spokenForm('ㅎ')).toBe('하')
+    expect(spokenForm('ㄳ')).toBe('ㄳ')
+    expect(spokenForm('가')).toBe('가')
+    expect(spokenForm('안녕하세요')).toBe('안녕하세요')
+  })
+
+  it('plays a Hangul letter with its sound and explains why', async () => {
+    const spoken = mockSpeech([voice('Google 한국의', 'ko-KR')])
+    render(<LessonDialog lesson={lessons[0]} completed={false} onClose={() => {}} onRestoreFocus={() => {}} onSave={() => {}} onPractice={() => {}} />)
+    expect(screen.getByText(/Single letters play with a vowel/)).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Listen to ㄱ, said as 가' }))
+    expect(spoken.at(-1)).toMatchObject({ text: '가' })
   })
 
   it('explains when the device has no Korean voice', () => {

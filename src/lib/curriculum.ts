@@ -189,7 +189,7 @@ export function shuffle<T>(items: readonly T[], random = Math.random): T[] {
 /**
  * Builds a fresh listening quiz: the learner hears a word and picks its meaning.
  * Wrong choices come from the same lesson first, so they're plausible. The Hangul
- * lesson is left out because its single letters are read by their names.
+ * lesson is left out because its letters share meanings ("A consonant"), so the choices wouldn't tell them apart.
  */
 export function buildListeningQuiz(count = 10, random = Math.random): Question[] {
   const pool = lessons.filter((lesson) => lesson.id !== 'hangul').flatMap((lesson) => lesson.words.map((word) => ({ lesson, word })))

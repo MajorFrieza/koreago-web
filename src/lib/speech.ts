@@ -12,13 +12,33 @@ export function findKoreanVoice(voices: SpeechSynthesisVoice[]) {
   return korean.find((voice) => /natural|online|google/i.test(voice.name)) ?? korean[0] ?? null
 }
 
+// Hangul letters in the order Unicode uses to build syllable blocks.
+const leadConsonants = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
+const vowels = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'
+const syllable = (consonant: number, vowel: number) => String.fromCharCode(0xac00 + (consonant * 21 + vowel) * 28)
+
+/**
+ * What to say aloud for some Korean text. Speech engines read a lone letter by its name
+ * (ㄱ is "giyeok"), so a single letter is said with its sound instead: a vowel after the
+ * silent ㅇ (ㅏ → 아) and a consonant before ㅏ (ㄱ → 가), as Korean classes teach them.
+ */
+export function spokenForm(text: string) {
+  const letter = text.trim()
+  if ([...letter].length !== 1) return text
+  const vowel = vowels.indexOf(letter)
+  if (vowel >= 0) return syllable(leadConsonants.indexOf('ㅇ'), vowel)
+  const consonant = leadConsonants.indexOf(letter)
+  if (consonant >= 0) return syllable(consonant, 0)
+  return text
+}
+
 export function speakKorean(text: string, voice: SpeechSynthesisVoice, onEnd?: () => void) {
   const synth = getSynth()
   if (!synth) return
   // Speech is a nice extra: if the browser's speech engine fails, carry on silently.
   try {
     synth.cancel()
-    const utterance = new SpeechSynthesisUtterance(text)
+    const utterance = new SpeechSynthesisUtterance(spokenForm(text))
     utterance.lang = 'ko-KR'
     utterance.voice = voice
     utterance.rate = 0.85

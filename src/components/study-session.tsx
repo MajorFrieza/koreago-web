@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
 import { getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
-import { speakKorean, stopSpeaking, useKoreanVoice } from '@/lib/speech'
+import { speakKorean, spokenForm, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 
 export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSave, onPractice }: {
   lesson: Lesson; completed: boolean; onClose: () => void; onRestoreFocus: () => void; onSave: (next: Progress) => void; onPractice: () => void
@@ -47,10 +47,11 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
           <div className="tip-box"><Lightbulb size={20} aria-hidden="true" /><div><strong>Good to know</strong><p>{lesson.tip}</p></div></div>
           <h3 className="word-heading"><BookOpen size={18} aria-hidden="true" /> Key words & examples</h3>
           {voiceStatus === 'unavailable' && <p className="audio-note"><VolumeX size={16} aria-hidden="true" /> Audio needs a Korean voice on your device. Try Chrome or Edge, or add Korean speech in your system’s language settings.</p>}
+          {voiceStatus === 'ready' && lesson.words.some(([korean]) => spokenForm(korean) !== korean) && <p className="audio-note"><Volume2 size={16} aria-hidden="true" /> Single letters play with a vowel so you can hear their sound: ㄱ sounds like 가 (ga), and ㅏ like 아 (a).</p>}
           <ul className="vocab-list">{lesson.words.map(([korean, reading, meaning]) => <li key={korean}>
             <div className="vocab-word">
               {voiceStatus === 'ready' && <button type="button" className={`speak-button${speaking === korean ? ' is-speaking' : ''}`}
-                onClick={() => listen(korean)} aria-label={`Listen to ${korean}`}><Volume2 size={17} aria-hidden="true" /></button>}
+                onClick={() => listen(korean)} aria-label={spokenForm(korean) === korean ? `Listen to ${korean}` : `Listen to ${korean}, said as ${spokenForm(korean)}`}><Volume2 size={17} aria-hidden="true" /></button>}
               <div><strong lang="ko">{korean}</strong><span>{reading}</span></div>
             </div>
             <span>{meaning}</span>
