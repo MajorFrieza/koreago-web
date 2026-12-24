@@ -1,7 +1,12 @@
+import { isVowel, spokenForm } from './hangul'
+
 export type Word = [korean: string, reading: string, meaning: string]
 
-/** `audio` is Korean text read aloud for a listening question; the learner hears it instead of reading it. */
-type ChoiceQuestion = { prompt: string; choices: string[]; correct: string; note: string; audio?: string }
+/**
+ * `audio` is Korean text read aloud for a listening question; the learner hears it instead of reading it.
+ * `koreanChoices` marks choices written in Hangul, which are shown larger.
+ */
+type ChoiceQuestion = { prompt: string; choices: string[]; correct: string; note: string; audio?: string; koreanChoices?: boolean }
 type TypedQuestion = { prompt: string; accepted: string[]; correct: string; note: string }
 export type Question = ChoiceQuestion | TypedQuestion
 
@@ -162,6 +167,7 @@ export const quizTitles: Record<string, string> = {
   review: 'Mixed review',
   final: 'Final test',
   listening: 'Listening practice',
+  letters: 'Hangul sounds',
   ...Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.title])),
 }
 
@@ -203,6 +209,31 @@ export function buildListeningQuiz(count = 10, random = Math.random): Question[]
       choices: shuffle([meaning, ...wrong], random),
       correct: meaning,
       note: `${korean} (${reading}) means “${meaning}.”`,
+    }
+  })
+}
+
+/** The single letters taught in the Hangul lesson, such as ㄱ and ㅏ (not syllables like 가). */
+export const hangulLetters = () => (lessons.find((lesson) => lesson.id === 'hangul')?.words ?? []).filter(([korean]) => spokenForm(korean) !== korean)
+
+/**
+ * Builds a "Which letter did you hear?" round: each Hangul letter is played by its sound, and the
+ * learner picks it from three letters of the same kind (consonants with consonants, vowels with vowels).
+ */
+export function buildLetterQuiz(random = Math.random): Question[] {
+  const letters = hangulLetters()
+  return shuffle(letters, random).map(([letter, reading]) => {
+    const sameKind = letters.map(([other]) => other).filter((other) => other !== letter && isVowel(other) === isVowel(letter))
+    const heard = spokenForm(letter)
+    return {
+      prompt: 'Which letter did you hear?',
+      audio: letter,
+      koreanChoices: true,
+      choices: shuffle([letter, ...shuffle(sameKind, random).slice(0, 2)], random),
+      correct: letter,
+      note: isVowel(letter)
+        ? `${letter} makes the “${reading}” sound. You heard ${heard}: the silent ㅇ with ${letter}.`
+        : `${letter} makes the “${reading}” sound. You heard ${heard}: ${letter} with ㅏ.`,
     }
   })
 }

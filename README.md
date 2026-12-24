@@ -44,6 +44,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 - **Quizzes by topic:** three questions per lesson, with multiple choice, true or false, and typed answers. Typed answers accept Hangul or romanization.
 - **Mixed review:** ten questions, one from each lesson.
 - **Listening practice:** hear ten words from across the lessons and pick what each one means, with new words every time. On a device without a Korean voice, the word is shown instead.
+- **Hangul sounds:** a “Which letter did you hear?” round. The app plays a letter’s sound (ㄱ as 가, ㅏ as 아), and you pick the letter from three of the same kind, so you have to listen, not guess from the shape. This round needs a Korean voice.
 - **Flashcards:** flip through any lesson's words, with Korean on the front and the reading and meaning on the back. Each card can be read aloud, the deck can be shuffled, and the arrow keys move between cards.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
 - **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and six badges, including a Gold Star for 80% or more on the final test.

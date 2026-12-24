@@ -131,10 +131,11 @@ export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: 
       </section>
       <section className="practice-feature is-listening">
         <span className="small-icon tone-mint"><Headphones size={21} aria-hidden="true" /></span>
-        <h2>Listening practice</h2><p>Hear ten words from across the lessons and pick what each one means. New words every time.</p>
+        <h2>Listening practice</h2><p>Hear ten words from across the lessons and pick what each one means, or train your ear on Hangul: hear a letter’s sound and pick the letter.</p>
         <div className="final-meta">
-          <button className="button-primary" onClick={() => onStart('listening')} disabled={voiceStatus === 'loading'}>Start listening <ArrowRight size={17} aria-hidden="true" /></button>
-          {voiceStatus === 'unavailable' && <span className="feature-note">No Korean voice on this device, so the words will be shown instead.</span>}
+          <button className="button-primary" onClick={() => onStart('listening')} disabled={voiceStatus === 'loading'}>Listen to words <ArrowRight size={17} aria-hidden="true" /></button>
+          <button className="button-secondary" onClick={() => onStart('letters')} disabled={voiceStatus !== 'ready'}><span lang="ko">ㄱ ㅏ</span> Hangul sounds <ArrowRight size={17} aria-hidden="true" /></button>
+          {voiceStatus === 'unavailable' && <span className="feature-note">No Korean voice on this device: words will be shown instead, and Hangul sounds needs a voice to play.</span>}
         </div>
       </section>
       <section className="practice-feature is-final">

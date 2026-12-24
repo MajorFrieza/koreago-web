@@ -206,6 +206,7 @@
 .quiz-choice.is-correct, .quiz-feedback.is-correct { border-color: #b7d9c6; background: #eef8f2; color: #245f48; }
 .quiz-choice.is-incorrect, .quiz-feedback.is-incorrect { border-color: #efc6bd; background: #fff0ec; color: #8b3b36; }
 .quiz-choices:disabled .quiz-choice { cursor: default; }
+.quiz-choice.is-korean { min-height: 56px; font: 700 24px/1.2 'Noto Sans KR Variable', sans-serif; }
 .quiz-feedback { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 14px; padding: 11px; border: 1px solid; border-radius: 9px; }
 .quiz-feedback svg { flex-shrink: 0; }
 .quiz-feedback p { margin: 3px 0 0; font-size: 13px; }

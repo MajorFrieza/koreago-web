@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
+import { buildLetterQuiz, buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
 import { getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
 import { speakKorean, spokenForm, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 
@@ -75,8 +75,8 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
 }
 
 export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; onExit: () => void; onSave: (next: Progress) => void }) {
-  // Listening practice picks new words each time; other quizzes are fixed.
-  const [questions] = useState(() => (id === 'listening' ? buildListeningQuiz() : getQuestions(id)))
+  // Listening quizzes are shuffled fresh each time; the others are fixed.
+  const [questions] = useState(() => (id === 'listening' ? buildListeningQuiz() : id === 'letters' ? buildLetterQuiz() : getQuestions(id)))
   const title = quizTitles[id]
   const { voice, status: voiceStatus } = useKoreanVoice()
   const [playing, setPlaying] = useState(false)
@@ -151,13 +151,14 @@ export function Quiz({ id, onExit, onSave }: { id: string; attemptId: string; on
       {audio && (voiceStatus === 'ready'
         ? <button type="button" className={`listen-button${playing ? ' is-speaking' : ''}`} onClick={() => play(audio)}>
           <Volume2 size={22} aria-hidden="true" />{playing ? 'Playing…' : 'Play again'}</button>
-        : voiceStatus === 'unavailable'
-          ? <p className="audio-note"><VolumeX size={16} aria-hidden="true" />No Korean voice on this device, so here’s the word to read instead: <strong lang="ko">{audio}</strong></p>
-          : null)}
+        : voiceStatus !== 'unavailable' ? null
+          : 'koreanChoices' in question && question.koreanChoices
+            ? <p className="audio-note"><VolumeX size={16} aria-hidden="true" />This question needs a Korean voice to play the sound. Try Chrome or Edge.</p>
+            : <p className="audio-note"><VolumeX size={16} aria-hidden="true" />No Korean voice on this device, so here’s the word to read instead: <strong lang="ko">{audio}</strong></p>)}
       <form onSubmit={submit}>
         {'choices' in question ? <fieldset className="quiz-choices" disabled={checked}>
           <legend className="sr-only">Choose an answer</legend>
-          {question.choices.map((choice, index) => <label key={choice} className={`quiz-choice${input === choice ? ' is-selected' : ''}${checked && choice === question.correct ? ' is-correct' : ''}${checked && input === choice && !correct ? ' is-incorrect' : ''}`}>
+          {question.choices.map((choice, index) => <label key={choice} lang={question.koreanChoices ? 'ko' : undefined} className={`quiz-choice${question.koreanChoices ? ' is-korean' : ''}${input === choice ? ' is-selected' : ''}${checked && choice === question.correct ? ' is-correct' : ''}${checked && input === choice && !correct ? ' is-incorrect' : ''}`}>
             <input type="radio" name="answer" className="sr-only" checked={input === choice} onChange={() => setInput(choice)} />
             <span aria-hidden="true">{String.fromCharCode(65 + index)}</span>{choice}
           </label>)}

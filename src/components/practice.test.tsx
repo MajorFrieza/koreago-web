@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildListeningQuiz, lessons } from '@/lib/curriculum'
+import { buildLetterQuiz, buildListeningQuiz, hangulLetters, lessons } from '@/lib/curriculum'
+import { isVowel } from '@/lib/hangul'
 import { readProgress } from '@/lib/progress'
 import { fakeVoice, mockSpeech } from '@/test/speech-mock'
 import { Flashcards } from './flashcards'
@@ -50,6 +51,40 @@ describe('listening practice', () => {
     vi.stubGlobal('speechSynthesis', undefined)
     render(<Quiz id="listening" attemptId="a" onExit={() => {}} onSave={() => {}} />)
     expect(screen.getByText(/here’s the word to read instead/)).toBeInTheDocument()
+  })
+})
+
+describe('Hangul sounds', () => {
+  it('asks about every letter once, against letters of the same kind', () => {
+    const letters = hangulLetters().map(([letter]) => letter)
+    const quiz = buildLetterQuiz()
+    expect(quiz.map((question) => question.correct).sort()).toEqual([...letters].sort())
+    for (const question of quiz) {
+      if (!('choices' in question)) throw new Error('expected a choice question')
+      expect(question.prompt).toBe('Which letter did you hear?')
+      expect(question.audio).toBe(question.correct)
+      expect(new Set(question.choices).size).toBe(3)
+      expect(question.choices.every((choice) => isVowel(choice) === isVowel(question.correct))).toBe(true)
+    }
+  })
+
+  it('plays the letter’s sound and explains what was heard', async () => {
+    const spoken = mockSpeech([fakeVoice('Google 한국의', 'ko-KR')])
+    const user = userEvent.setup()
+    render(<Quiz id="letters" attemptId="a" onExit={() => {}} onSave={() => {}} />)
+    expect(screen.getByRole('heading', { name: 'Which letter did you hear?' })).toBeInTheDocument()
+    const heard = spoken[0].text
+    expect(['가', '나', '다', '마', '바', '아', '어', '오', '우', '이']).toContain(heard)
+    await user.click(screen.getAllByRole('radio')[0])
+    await user.click(screen.getByRole('button', { name: /Check answer/ }))
+    expect(screen.getByText(new RegExp(`You heard ${heard}`))).toBeInTheDocument()
+  })
+
+  it('never gives the answer away without a voice', () => {
+    vi.stubGlobal('speechSynthesis', undefined)
+    render(<Quiz id="letters" attemptId="a" onExit={() => {}} onSave={() => {}} />)
+    expect(screen.getByText(/needs a Korean voice/)).toBeInTheDocument()
+    expect(screen.queryByText(/here’s the word to read instead/)).not.toBeInTheDocument()
   })
 })
 
