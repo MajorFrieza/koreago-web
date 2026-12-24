@@ -264,6 +264,28 @@
 .picker-letter span { color: var(--faint); font-size: 11px; }
 .picker-letter.is-selected { border-color: var(--plum); background: var(--plum); color: #fff; }
 .picker-letter.is-selected span { color: #e4dafb; }
+/* Daily goal */
+.goal-today { display: flex; align-items: center; gap: 14px; margin: 15px 0 14px; }
+.progress-ring.is-small { flex-shrink: 0; width: 78px; }
+.progress-ring.is-small circle { stroke-width: 10; }
+.progress-ring.is-small strong { font-size: 22px; }
+.progress-ring.is-small span { font-size: 7px; }
+.goal-card.is-met .ring-value { stroke: #d9a320; }
+.goal-today p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.goal-today p strong { display: block; color: var(--ink); font-size: 14px; font-weight: 750; }
+.goal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0 0 14px; padding: 0; list-style: none; }
+.goal-week li { display: grid; justify-items: center; gap: 4px; color: var(--faint); font-size: 10px; font-weight: 750; }
+.goal-dot { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #e7e0f4; border-radius: 50%; color: #fff; }
+.goal-week li.is-met .goal-dot { border-color: #d9a320; background: #e6b437; }
+.goal-week li.is-today { color: var(--plum); }
+.goal-week li.is-today .goal-dot { border-color: var(--plum); }
+.goal-week li.is-today.is-met .goal-dot { border-color: #b98612; }
+.goal-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.goal-options button { display: grid; justify-items: center; gap: 1px; padding: 7px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 12px; transition: background .18s, border-color .18s; }
+.goal-options button:hover { border-color: #cdbdf0; background: #faf7ff; }
+.goal-options button span { color: var(--faint); font-size: 10px; }
+.goal-options button.is-selected { border-color: var(--plum); background: #f3edff; color: var(--plum-dark); }
+.goal-card .form-error { margin: 10px 0 0; font-size: 12px; }
 .mistakes-left { margin: -4px 0 20px; color: var(--muted); }
 .feature-note { color: var(--muted); font-size: 12px; }
 

@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Award, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Play, Repeat, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, BookOpen, CalendarCheck, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Play, Repeat, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
-import { clearAfterText, resetProgress, type Progress } from '@/lib/progress'
+import { clearAfterText, goalOptions, resetProgress, setGoal, type Progress } from '@/lib/progress'
 import { useKoreanVoice } from '@/lib/speech'
 import { SyllableBuilder } from './syllable-builder'
 
@@ -17,7 +17,7 @@ const badges = [
   { title: 'Gold Star', description: 'Score 80% or more on the final test.', Icon: Award, tone: 'mint', earned: (progress: Progress) => progress.bestFinalPercent >= 80 },
 ] as const
 
-export function Dashboard({ progress, onOpen }: { progress: Progress; onOpen: (lesson: Lesson) => void }) {
+export function Dashboard({ progress, onOpen, onChange }: { progress: Progress; onOpen: (lesson: Lesson) => void; onChange: (next: Progress) => void }) {
   const next = lessons.find((lesson) => !progress.completed.includes(lesson.id))
   const activeLesson = next ?? lessons[0]
   const nextNumber = lessons.indexOf(activeLesson) + 1
@@ -65,6 +65,7 @@ export function Dashboard({ progress, onOpen }: { progress: Progress; onOpen: (l
       </div>
       <aside className="study-rail" aria-label="Your learning stats">
         <ProgressCard progress={progress} />
+        <DailyGoalCard progress={progress} onChange={onChange} />
         <section className="side-card badges-card">
           <div className="side-card-title"><span className="small-icon tone-butter"><Trophy size={19} aria-hidden="true" /></span><div><h2>Badge collection</h2><p>{earned} of {badges.length} earned</p></div></div>
           <div className="badge-preview">
@@ -75,6 +76,51 @@ export function Dashboard({ progress, onOpen }: { progress: Progress; onOpen: (l
         <section className="side-callout"><span className="small-icon tone-violet"><Target size={19} aria-hidden="true" /></span><div><h2>Ready to practice?</h2><p>Try a quick quiz.</p></div><Link to="/" search={{ view: 'practice' }} aria-label="Go to practice" className="callout-link"><ArrowUpRight size={18} aria-hidden="true" /></Link></section>
       </aside>
     </div>
+  )
+}
+
+const weekday = (day: string, style: 'narrow' | 'long') => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { weekday: style, timeZone: 'UTC' })
+
+export function DailyGoalCard({ progress, onChange }: { progress: Progress; onChange: (next: Progress) => void }) {
+  const { goal, todayXp, week } = progress
+  const [error, setError] = useState(false)
+  const percent = Math.min(100, Math.round(todayXp * 100 / goal))
+  const met = todayXp >= goal
+  const label = goalOptions.find(({ xp }) => xp === goal)?.label
+
+  function choose(xp: number) {
+    try {
+      onChange(setGoal(xp))
+      setError(false)
+    } catch {
+      setError(true)
+    }
+  }
+
+  return (
+    <section className={`side-card goal-card${met ? ' is-met' : ''}`}>
+      <div className="side-card-title"><span className="small-icon tone-mint"><CalendarCheck size={19} aria-hidden="true" /></span><div><h2>Daily goal</h2><p>{label} · {goal} XP a day</p></div></div>
+      <div className="goal-today">
+        <div className="progress-ring is-small" role="progressbar" aria-label="XP earned today" aria-valuenow={todayXp} aria-valuemin={0} aria-valuemax={goal}>
+          <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" /><circle className="ring-value" cx="56" cy="56" r="48" pathLength="100" strokeDasharray={`${percent} 100`} strokeOpacity={percent ? 1 : 0} /></svg>
+          <div><strong>{todayXp}</strong><span>OF {goal} XP</span></div>
+        </div>
+        <p role="status">{met ? <><strong>Goal reached today.</strong> Nice work!</> : <><strong>{goal - todayXp} XP to go</strong> today. A lesson is 10 XP, and each right answer is 5.</>}</p>
+      </div>
+      <ol className="goal-week" aria-label="The last seven days">
+        {week.map(({ day, xp, met: dayMet }, index) => <li key={day} className={`${dayMet ? 'is-met' : ''}${index === 6 ? ' is-today' : ''}`}>
+          <span className="goal-dot" aria-hidden="true">{dayMet && <Check size={12} strokeWidth={3} />}</span>
+          <span aria-hidden="true">{weekday(day, 'narrow')}</span>
+          <span className="sr-only">{index === 6 ? 'Today' : weekday(day, 'long')}: {xp} XP, {dayMet ? 'goal met' : 'goal not met'}</span>
+        </li>)}
+      </ol>
+      <div className="goal-options" role="group" aria-label="Choose a daily goal">
+        {goalOptions.map(({ xp, label: name }) => <button key={xp} type="button" aria-pressed={xp === goal} className={xp === goal ? 'is-selected' : ''} onClick={() => choose(xp)}>
+          <strong>{name}</strong><span>{xp} XP</span>
+        </button>)}
+      </div>
+      {error && <p className="form-error" role="alert">Your browser didn’t let KoreaGo save your goal. Check that site storage isn’t blocked, then try again.</p>}
+    </section>
   )
 }
 

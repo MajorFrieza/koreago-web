@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { finalTest, getQuestions, isCorrect, lessons } from './curriculum'
-import { buildMistakesQuiz, getEncouragement, getFeedback, getStreaks, readProgress, resetProgress, saveLesson, saveQuiz, storageKey } from './progress'
+import { buildMistakesQuiz, defaultGoal, getEncouragement, getFeedback, getStreaks, readProgress, resetProgress, saveLesson, saveQuiz, setGoal, storageKey } from './progress'
 
 describe('KoreaGo quizzes', () => {
   it('provides one question per lesson in the mixed review', () => {
@@ -119,5 +119,44 @@ describe('KoreaGo mistakes review', () => {
     stored.mistakes.push({ key: 'x', question: { prompt: 'broken' }, rightInARow: 0 }, null)
     localStorage.setItem(storageKey, JSON.stringify(stored))
     expect(readProgress().mistakes).toBe(20)
+  })
+})
+
+describe('KoreaGo daily goal', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('starts at 20 XP and counts today’s lessons and right answers', () => {
+    expect(readProgress()).toMatchObject({ goal: defaultGoal, todayXp: 0 })
+    saveLesson('hangul')
+    expect(readProgress().todayXp).toBe(10)
+    const [first, second, third] = lessons[0].questions
+    saveQuiz('hangul', [first.correct, second.correct, 'wrong answer'])
+    expect(third).toBeDefined()
+    const progress = readProgress()
+    expect(progress.todayXp).toBe(20)
+    expect(progress.week.at(-1)).toMatchObject({ xp: 20, met: true })
+  })
+
+  it('shows the last seven days, oldest first, and ignores older ones', () => {
+    const today = new Date('2026-12-24T09:00:00Z')
+    localStorage.setItem(storageKey, JSON.stringify({
+      version: 1,
+      lessons: [{ lessonId: 'hangul', at: '2026-12-22T10:00:00Z' }, { lessonId: 'greetings', at: '2026-12-10T10:00:00Z' }],
+      quizzes: [{ quizId: 'review', score: 5, total: 10, at: '2026-12-18T23:59:00Z' }, { quizId: 'hangul', score: 1, total: 3, at: '2026-12-24T08:00:00Z' }],
+    }))
+    const { week, todayXp } = readProgress(today)
+    expect(week.map(({ day }) => day)).toEqual(['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'])
+    expect(week.map(({ xp }) => xp)).toEqual([25, 0, 0, 0, 10, 0, 5])
+    expect(week.map(({ met }) => met)).toEqual([true, false, false, false, false, false, false])
+    expect(todayXp).toBe(5)
+  })
+
+  it('saves a new goal and rejects unknown or corrupted ones', () => {
+    expect(setGoal(40).goal).toBe(40)
+    expect(readProgress().goal).toBe(40)
+    expect(() => setGoal(15)).toThrow()
+    const stored = JSON.parse(localStorage.getItem(storageKey)!)
+    localStorage.setItem(storageKey, JSON.stringify({ ...stored, goal: 999 }))
+    expect(readProgress().goal).toBe(defaultGoal)
   })
 })

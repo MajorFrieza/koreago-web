@@ -12,11 +12,17 @@ export type Progress = {
   attempts: QuizResult[]
   /** How many missed questions are waiting in "Review your mistakes". */
   mistakes: number
+  /** The daily XP goal, today's XP, and the last seven days (oldest first, ending today). */
+  goal: number
+  todayXp: number
+  week: DayResult[]
 }
 
-export const emptyProgress: Progress = {
-  completed: [], streak: 0, longestStreak: 0, xp: 0, perfectQuiz: false, bestFinalPercent: 0, attempts: [], mistakes: 0,
-}
+export type DayResult = { day: string; xp: number; met: boolean }
+
+/** The daily goals a learner can pick, in XP. A lesson is worth 10 XP and each right answer 5. */
+export const goalOptions = [{ xp: 10, label: 'Casual' }, { xp: 20, label: 'Regular' }, { xp: 40, label: 'Serious' }] as const
+export const defaultGoal = 20
 
 export function getStreaks(activity: string[], today: Date) {
   const dayLength = 86_400_000
@@ -40,7 +46,7 @@ type LessonRecord = { lessonId: string; at: string }
 type QuizRecord = { quizId: string; score: number; total: number; at: string }
 /** A question the learner got wrong, and how many times in a row they have answered it right since. */
 type MistakeRecord = { key: string; question: Question; rightInARow: number }
-type Stored = { version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[]; mistakes: MistakeRecord[] }
+type Stored = { version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[]; mistakes: MistakeRecord[]; goal?: number }
 
 const emptyStore = (): Stored => ({ version: 1, lessons: [], quizzes: [], mistakes: [] })
 
@@ -72,6 +78,7 @@ function load(): Stored {
       lessons: Array.isArray(data.lessons) ? data.lessons.filter((entry) => lessons.some((lesson) => lesson.id === entry?.lessonId)) : [],
       quizzes: Array.isArray(data.quizzes) ? data.quizzes.filter((entry) => typeof entry?.score === 'number' && typeof entry?.total === 'number') : [],
       mistakes: Array.isArray(data.mistakes) ? data.mistakes.filter((entry) => typeof entry?.key === 'string' && typeof entry?.rightInARow === 'number' && isQuestion(entry?.question)) : [],
+      goal: goalOptions.some(({ xp }) => xp === data.goal) ? data.goal : undefined,
     }
   } catch {
     return emptyStore()
@@ -83,10 +90,30 @@ function save(store: Stored) {
   localStorage.setItem(storageKey, JSON.stringify(store))
 }
 
+// Days are counted in UTC, the same way as the streak, so the goal and the streak agree on what "today" is.
+const dayOf = (at: string) => at.slice(0, 10)
+
+/** XP earned on each day: 10 for a finished lesson and 5 for each right answer. */
+function xpByDay(store: Stored) {
+  const totals = new Map<string, number>()
+  const add = (at: string, xp: number) => totals.set(dayOf(at), (totals.get(dayOf(at)) ?? 0) + xp)
+  store.lessons.forEach(({ at }) => add(at, 10))
+  store.quizzes.forEach(({ at, score }) => add(at, score * 5))
+  return totals
+}
+
 function summarize(store: Stored, today = new Date()): Progress {
   const quizzes = [...store.quizzes].sort((a, b) => b.at.localeCompare(a.at))
-  const days = [...store.lessons, ...quizzes].map(({ at }) => at.slice(0, 10))
+  const days = [...store.lessons, ...quizzes].map(({ at }) => dayOf(at))
   const finals = quizzes.filter(({ quizId }) => quizId === 'final')
+  const goal = store.goal ?? defaultGoal
+  const totals = xpByDay(store)
+  const todayStart = Date.parse(dayOf(today.toISOString()))
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const day = dayOf(new Date(todayStart - (6 - index) * 86_400_000).toISOString())
+    const xp = totals.get(day) ?? 0
+    return { day, xp, met: xp >= goal }
+  })
   return {
     completed: store.lessons.map(({ lessonId }) => lessonId),
     ...getStreaks(days, today),
@@ -95,11 +122,23 @@ function summarize(store: Stored, today = new Date()): Progress {
     bestFinalPercent: Math.max(0, ...finals.map(({ score, total }) => Math.round(score * 100 / total))),
     attempts: quizzes.slice(0, 5).map(({ quizId, score, total }) => ({ quizId, score, total })),
     mistakes: store.mistakes.length,
+    goal,
+    todayXp: week[6].xp,
+    week,
   }
 }
 
-export function readProgress(): Progress {
-  return summarize(load())
+export function readProgress(today?: Date): Progress {
+  return summarize(load(), today)
+}
+
+/** Saves a new daily goal, in XP. */
+export function setGoal(xp: number): Progress {
+  if (!goalOptions.some((option) => option.xp === xp)) throw new Error('Unknown goal')
+  const store = load()
+  store.goal = xp
+  save(store)
+  return summarize(store)
 }
 
 export function saveLesson(lessonId: string): Progress {
@@ -150,7 +189,7 @@ export function buildMistakesQuiz(count = 10, random = Math.random): Question[] 
 
 export function resetProgress(): Progress {
   localStorage.removeItem(storageKey)
-  return emptyProgress
+  return summarize(emptyStore())
 }
 
 /* ---------- Score feedback (from the original Java GameSystem) ---------- */

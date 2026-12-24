@@ -114,7 +114,7 @@ export function Home() {
         <main id="classroom-content" className="work-area" tabIndex={-1}>
           {view === 'learn' && <>
             <Intro label="KOREAN FOUNDATIONS" title="Your Korean journey." body="From your first Hangul letter to your first conversation." />
-            <Dashboard progress={progress} onOpen={openLesson} />
+            <Dashboard progress={progress} onOpen={openLesson} onChange={updateProgress} />
           </>}
           {view === 'practice' && (quiz ? <Quiz key={quiz.attemptId} {...quiz} onExit={() => setQuiz(null)} onSave={updateProgress} />
             : deck ? <Flashcards key={deck.id} lesson={deck} onExit={() => setDeck(null)} onPractice={() => startQuiz(deck.id)} />

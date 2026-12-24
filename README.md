@@ -55,6 +55,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 - **Hangul sounds:** a “Which letter did you hear?” round of ten letters from the whole alphabet. The app plays a letter’s sound (ㄱ as 가, ㅏ as 아), and you pick the letter from three of the same kind, so you have to listen, not guess from the shape. This round needs a Korean voice.
 - **Flashcards:** flip through any lesson's words, with Korean on the front and the reading and meaning on the back. Each card can be read aloud, the deck can be shuffled, and the arrow keys move between cards.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
+- **Daily goal:** pick Casual (10 XP), Regular (20 XP) or Serious (40 XP) a day. A ring on the Learn page fills as you earn XP today and turns gold when you reach the goal, and a row of seven dots shows which days of the past week you hit it.
 - **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and six badges, including a Gold Star for 80% or more on the final test.
 - **No account needed:** progress saves in the browser and stays in sync across open tabs. Learners can reset it from the Badges page.
 - **Works everywhere:** a responsive layout for phones, tablets and desktops, keyboard navigation and screen reader labels.
