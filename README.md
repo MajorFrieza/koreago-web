@@ -8,7 +8,7 @@ KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app]
 
 **[Open the live site](https://majorfrieza.github.io/koreago-web/)**. No sign-up is needed: progress saves in your browser.
 
-![A tour of the app: the classroom dashboard, building 하, 한, 안, 온 and 옷 in the syllable builder, final consonants included, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, a round of review your mistakes, flipping Food & dining flashcards, the badges page, and back to the updated dashboard](docs/demo.webp)
+![A tour of the app: the classroom dashboard, building 하, 한, 안, 온 and 옷 in the syllable builder, final consonants included, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, a round of review your mistakes, flipping Food & dining flashcards, the badges page, and back to the updated dashboard, where the daily goal ring has turned gold](docs/demo.webp)
 
 <sub>Recorded at 1920 × 1080. [Download the MP4](docs/demo.mp4).</sub>
 
@@ -22,9 +22,9 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 ![Five phone screenshots: the classroom dashboard, a lesson's key words with listen buttons, the practice page, a flipped flashcard, and a listening question with feedback](docs/screenshots/phones.webp)
 
-**Classroom.** The next lesson, the learning path, your progress, streak and XP, and your badges.
+**Classroom.** The next lesson, the learning path, your progress, streak and XP, your daily goal, and your badges.
 
-![Classroom dashboard with the next lesson, Food & dining, a learning path of 12 lessons with six completed, a 50% progress ring, a 6-day streak, 125 XP and a badge preview](docs/screenshots/learn.webp)
+![Classroom dashboard with the next lesson, Food & dining, a learning path of 12 lessons with six completed, a 50% progress ring, a 6-day streak, 125 XP, and a daily goal of 20 XP with 10 earned today and three goal days this week](docs/screenshots/learn.webp)
 
 **Syllable builder.** Pick a consonant, a vowel and an optional final consonant and see them join into one block, with where each letter sits, the romanization and the sound.
 
