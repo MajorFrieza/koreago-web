@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Dashboard, BadgeGallery, PracticeLibrary } from '@/components/classroom'
 import { Flashcards } from '@/components/flashcards'
 import { LessonDialog, Quiz } from '@/components/study-session'
+import { HeaderActions } from '@/components/header-actions'
+import { SpeakingPractice } from '@/components/speaking'
 import { lessons, type Lesson } from '@/lib/curriculum'
 import { readProgress, storageKey, type Progress } from '@/lib/progress'
 
@@ -108,7 +110,7 @@ export function Home() {
         <header className="masthead">
           <div className="masthead-inner">
             <div className="breadcrumb"><Compass size={17} aria-hidden="true" /> <span>My classroom</span><span className="crumb-divider">/</span><strong>{sections.find((item) => item.view === view)?.label}</strong></div>
-            <div className="course-label"><KoreanFlag /><span>Korean</span></div>
+            <div className="masthead-end"><HeaderActions /><div className="course-label"><KoreanFlag /><span>Korean</span></div></div>
           </div>
         </header>
         <main id="classroom-content" className="work-area" tabIndex={-1}>
@@ -116,7 +118,9 @@ export function Home() {
             <Intro label="KOREAN FOUNDATIONS" title="Your Korean journey." body="From your first Hangul letter to your first conversation." />
             <Dashboard progress={progress} onOpen={openLesson} onChange={updateProgress} />
           </>}
-          {view === 'practice' && (quiz ? <Quiz key={quiz.attemptId} {...quiz} onExit={() => setQuiz(null)} onSave={updateProgress} />
+          {view === 'practice' && (quiz ? (quiz.id === 'speaking'
+              ? <SpeakingPractice key={quiz.attemptId} onExit={() => setQuiz(null)} onSave={updateProgress} />
+              : <Quiz key={quiz.attemptId} {...quiz} onExit={() => setQuiz(null)} onSave={updateProgress} />)
             : deck ? <Flashcards key={deck.id} lesson={deck} onExit={() => setDeck(null)} onPractice={() => startQuiz(deck.id)} />
             : <>
               <Intro label="KOREAN PRACTICE" title="Make it stick." body="Revisit a lesson, flip through flashcards, or train your ear." />

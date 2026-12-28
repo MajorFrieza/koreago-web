@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { buildLetterQuiz, buildListeningQuiz, hangulLetters, lessons } from '@/lib/curriculum'
+import { buildLetterQuiz, buildListeningQuiz, buildReadingQuiz, hangulLetters, isCorrect, lessons } from '@/lib/curriculum'
 import { isVowel, spokenForm } from '@/lib/hangul'
 import { readProgress, saveQuiz } from '@/lib/progress'
 import { PracticeLibrary } from './classroom'
@@ -157,5 +157,39 @@ describe('review your mistakes', () => {
     expect(readProgress().mistakes).toBe(0)
     render(<Quiz id="mistakes" attemptId="b" onExit={() => {}} onSave={() => {}} />)
     expect(screen.getByRole('heading', { name: 'Nothing to review' })).toBeInTheDocument()
+  })
+})
+
+describe('reading practice', () => {
+  it('builds ten different blocks made of basic letters, about half with a final consonant', () => {
+    const quiz = buildReadingQuiz()
+    expect(quiz).toHaveLength(10)
+    const blocks = quiz.map((question) => ('show' in question ? question.show : undefined))
+    expect(new Set(blocks).size).toBe(10)
+    blocks.forEach((block) => expect(block).toMatch(/^[가-힣]$/))
+  })
+
+  it('accepts the romanization, and fair variants for ㄹ and 시', () => {
+    // A fixed sequence: ㄹ (index 3 of 14), ㅏ, no final; then ㅅ, ㅣ, no final.
+    const values = [3 / 14, 0, 0.9, 6 / 14, 9 / 10, 0.9]
+    let call = 0
+    const [ra, si] = buildReadingQuiz(2, () => values[call++ % values.length])
+    expect(ra).toMatchObject({ show: '라', correct: 'ra' })
+    expect(isCorrect(ra, 'ra') && isCorrect(ra, 'La')).toBe(true)
+    expect(si).toMatchObject({ show: '시', correct: 'si' })
+    expect(isCorrect(si, 'shi')).toBe(true)
+    expect(isCorrect(si, 'sa')).toBe(false)
+  })
+
+  it('shows the block, checks the typed reading and explains the letters', async () => {
+    mockSpeech([fakeVoice('Google 한국의', 'ko-KR')])
+    const user = userEvent.setup()
+    render(<Quiz id="reading" attemptId="a" onExit={() => {}} onSave={() => {}} />)
+    expect(screen.getByRole('heading', { name: 'How do you read this block?' })).toBeInTheDocument()
+    const block = document.querySelector('.reading-block')!.textContent!
+    await user.type(screen.getByLabelText('Your answer'), 'not it')
+    await user.click(screen.getByRole('button', { name: /Check answer/ }))
+    expect(screen.getByText(new RegExp(`^${block} is `))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `Listen to ${block}` })).toBeInTheDocument()
   })
 })

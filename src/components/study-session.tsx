@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { buildLetterQuiz, buildListeningQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson, type Question } from '@/lib/curriculum'
+import { buildLetterQuiz, buildListeningQuiz, buildReadingQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson, type Question } from '@/lib/curriculum'
 import { buildMistakesQuiz, clearAfterText, getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
 import { speakKorean, spokenForm, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 import { SyllableBuilder } from './syllable-builder'
@@ -85,6 +85,7 @@ function buildQuiz(id: string) {
   if (id === 'listening') return buildListeningQuiz()
   if (id === 'letters') return buildLetterQuiz()
   if (id === 'mistakes') return buildMistakesQuiz()
+  if (id === 'reading') return buildReadingQuiz()
   return getQuestions(id)
 }
 
@@ -180,6 +181,7 @@ function QuizRound({ id, questions, onExit, onSave }: QuizProps & { questions: Q
       <span className="eyebrow"><Target size={16} aria-hidden="true" /> {title}</span>
       <div className="quiz-steps"><span>QUESTION {step + 1} OF {questions.length}</span><progress aria-label="Quiz progress" value={step + (checked ? 1 : 0)} max={questions.length} /></div>
       <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>
+      {'show' in question && question.show && <p className="reading-block" lang="ko">{question.show}</p>}
       {audio && (voiceStatus === 'ready'
         ? <button type="button" className={`listen-button${playing ? ' is-speaking' : ''}`} onClick={() => play(audio)}>
           <Volume2 size={22} aria-hidden="true" />{playing ? 'Playing…' : 'Play again'}</button>
@@ -197,7 +199,9 @@ function QuizRound({ id, questions, onExit, onSave }: QuizProps & { questions: Q
         </fieldset> : <div className="written-answer"><label htmlFor="written-answer">Your answer</label><input id="written-answer" value={input} maxLength={150} readOnly={checked} autoComplete="off" onChange={(event) => setInput(event.target.value)} /></div>}
         <div aria-live="polite">{checked && <div className={`quiz-feedback${correct ? ' is-correct' : ' is-incorrect'}`}>
           {correct ? <CircleCheck size={22} aria-hidden="true" /> : <CircleX size={22} aria-hidden="true" />}
-          <div><strong>{correct ? 'That’s right!' : `Correct answer: ${question.correct}`}</strong><p>{question.note}</p></div>
+          <div><strong>{correct ? 'That’s right!' : `Correct answer: ${question.correct}`}</strong><p>{question.note}</p>
+            {'show' in question && question.show && voiceStatus === 'ready' && <button type="button" className={`listen-button is-compact${playing ? ' is-speaking' : ''}`} onClick={() => play(question.show!)}>
+              <Volume2 size={17} aria-hidden="true" />{playing ? 'Playing…' : `Listen to ${question.show}`}</button>}</div>
         </div>}</div>
         {error && <p className="form-error" role="alert">Your browser didn’t let KoreaGo save your score. Check that site storage isn’t blocked, then select “Save results” again.</p>}
         <button className="button-primary" type="submit" disabled={!input.trim()}>

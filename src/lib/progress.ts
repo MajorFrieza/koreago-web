@@ -16,6 +16,12 @@ export type Progress = {
   goal: number
   todayXp: number
   week: DayResult[]
+  /** The best score in each quiz, as a percentage, keyed by quiz id. */
+  best: Record<string, number>
+  /** How many questions have been cleared from the mistakes list, ever. */
+  clearedMistakes: number
+  /** The longest run of days in a row that reached the daily goal. */
+  longestGoalStreak: number
 }
 
 export type DayResult = { day: string; xp: number; met: boolean }
@@ -24,10 +30,15 @@ export type DayResult = { day: string; xp: number; met: boolean }
 export const goalOptions = [{ xp: 10, label: 'Casual' }, { xp: 20, label: 'Regular' }, { xp: 40, label: 'Serious' }] as const
 export const defaultGoal = 20
 
+const pad = (value: number) => String(value).padStart(2, '0')
+/** The learner's local calendar day, such as "2026-12-24", so days roll over at their own midnight. */
+export const localDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+const dayLength = 86_400_000
+
+/** Day strings are compared as dates (each parsed as midnight UTC), so the gaps between them are whole days. */
 export function getStreaks(activity: string[], today: Date) {
-  const dayLength = 86_400_000
   const days = [...new Set(activity)].sort().map((day) => Date.parse(day))
-  const todayStart = Date.parse(today.toISOString().slice(0, 10))
+  const todayStart = Date.parse(localDay(today))
   let longestStreak = 0
   let run = 0
   days.forEach((day, index) => {
@@ -46,7 +57,7 @@ type LessonRecord = { lessonId: string; at: string }
 type QuizRecord = { quizId: string; score: number; total: number; at: string }
 /** A question the learner got wrong, and how many times in a row they have answered it right since. */
 type MistakeRecord = { key: string; question: Question; rightInARow: number }
-type Stored = { version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[]; mistakes: MistakeRecord[]; goal?: number }
+type Stored = { version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[]; mistakes: MistakeRecord[]; goal?: number; cleared?: number }
 
 const emptyStore = (): Stored => ({ version: 1, lessons: [], quizzes: [], mistakes: [] })
 
@@ -57,8 +68,12 @@ export const clearAfterText = clearAfter === 2 ? 'twice' : `${clearAfter} times`
 /** The mistakes list keeps at most this many questions, dropping the oldest. */
 const mistakeLimit = 60
 
-/** Identifies a question across quizzes: the same lesson question can appear in its lesson quiz and in the mixed review. */
-const questionKey = (question: Question) => [question.prompt, 'audio' in question ? question.audio ?? '' : '', question.correct].join('|')
+/**
+ * Identifies a question across quizzes: the same lesson question can appear in its lesson quiz and in the mixed review.
+ * Reading questions add their block, since 받, 밭 and 밧 are all read "bat".
+ */
+const questionKey = (question: Question) => [question.prompt, 'audio' in question ? question.audio ?? '' : '', question.correct,
+  ...('show' in question && question.show ? [question.show] : [])].join('|')
 
 const isStrings = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === 'string')
 function isQuestion(value: unknown): value is Question {
@@ -79,6 +94,7 @@ function load(): Stored {
       quizzes: Array.isArray(data.quizzes) ? data.quizzes.filter((entry) => typeof entry?.score === 'number' && typeof entry?.total === 'number') : [],
       mistakes: Array.isArray(data.mistakes) ? data.mistakes.filter((entry) => typeof entry?.key === 'string' && typeof entry?.rightInARow === 'number' && isQuestion(entry?.question)) : [],
       goal: goalOptions.some(({ xp }) => xp === data.goal) ? data.goal : undefined,
+      cleared: typeof data.cleared === 'number' && data.cleared >= 0 ? data.cleared : undefined,
     }
   } catch {
     return emptyStore()
@@ -90,8 +106,8 @@ function save(store: Stored) {
   localStorage.setItem(storageKey, JSON.stringify(store))
 }
 
-// Days are counted in UTC, the same way as the streak, so the goal and the streak agree on what "today" is.
-const dayOf = (at: string) => at.slice(0, 10)
+// Records are saved as UTC timestamps and counted on the learner's local day, for the goal and the streak alike.
+const dayOf = (at: string) => localDay(new Date(at))
 
 /** XP earned on each day: 10 for a finished lesson and 5 for each right answer. */
 function xpByDay(store: Stored) {
@@ -108,9 +124,9 @@ function summarize(store: Stored, today = new Date()): Progress {
   const finals = quizzes.filter(({ quizId }) => quizId === 'final')
   const goal = store.goal ?? defaultGoal
   const totals = xpByDay(store)
-  const todayStart = Date.parse(dayOf(today.toISOString()))
+  const todayStart = Date.parse(localDay(today))
   const week = Array.from({ length: 7 }, (_, index) => {
-    const day = dayOf(new Date(todayStart - (6 - index) * 86_400_000).toISOString())
+    const day = new Date(todayStart - (6 - index) * dayLength).toISOString().slice(0, 10)
     const xp = totals.get(day) ?? 0
     return { day, xp, met: xp >= goal }
   })
@@ -125,7 +141,16 @@ function summarize(store: Stored, today = new Date()): Progress {
     goal,
     todayXp: week[6].xp,
     week,
+    best: bestScores(quizzes),
+    clearedMistakes: store.cleared ?? 0,
+    longestGoalStreak: getStreaks([...totals].filter(([, xp]) => xp >= goal).map(([day]) => day), today).longestStreak,
   }
+}
+
+function bestScores(quizzes: QuizRecord[]) {
+  const best: Record<string, number> = {}
+  quizzes.forEach(({ quizId, score, total }) => { best[quizId] = Math.max(best[quizId] ?? 0, Math.round(score * 100 / total)) })
+  return best
 }
 
 export function readProgress(today?: Date): Progress {
@@ -150,13 +175,20 @@ export function saveLesson(lessonId: string): Progress {
   return summarize(store)
 }
 
-/** Saves a finished quiz. Pass `questions` for quizzes generated on the fly, such as listening practice. */
-export function saveQuiz(quizId: string, answers: string[], questions = getQuestions(quizId)): Progress {
+/**
+ * Saves a finished quiz. Pass `questions` for quizzes generated on the fly, such as listening practice.
+ * Speaking practice passes `trackMistakes: false`: a word you couldn't say doesn't belong in a typed review.
+ */
+export function saveQuiz(quizId: string, answers: string[], questions = getQuestions(quizId), { trackMistakes: track = true } = {}): Progress {
   if (!questions.length || answers.length !== questions.length) throw new Error('Incomplete quiz')
   const score = questions.filter((question, index) => isCorrect(question, answers[index])).length
   const store = load()
   store.quizzes.push({ quizId, score, total: questions.length, at: new Date().toISOString() })
-  store.mistakes = trackMistakes(store.mistakes, questions, answers)
+  if (track) {
+    const { mistakes, cleared } = trackMistakes(store.mistakes, questions, answers)
+    store.mistakes = mistakes
+    if (cleared) store.cleared = (store.cleared ?? 0) + cleared
+  }
   save(store)
   return summarize(store)
 }
@@ -167,6 +199,7 @@ export function saveQuiz(quizId: string, answers: string[], questions = getQuest
  */
 function trackMistakes(mistakes: MistakeRecord[], questions: Question[], answers: string[]) {
   const list = new Map(mistakes.map((entry) => [entry.key, entry]))
+  let cleared = 0
   questions.forEach((question, index) => {
     const key = questionKey(question)
     if (!isCorrect(question, answers[index])) {
@@ -176,10 +209,12 @@ function trackMistakes(mistakes: MistakeRecord[], questions: Question[], answers
     }
     const entry = list.get(key)
     if (!entry) return
-    if (entry.rightInARow + 1 >= clearAfter) list.delete(key)
-    else list.set(key, { ...entry, rightInARow: entry.rightInARow + 1 })
+    if (entry.rightInARow + 1 >= clearAfter) {
+      list.delete(key)
+      cleared++
+    } else list.set(key, { ...entry, rightInARow: entry.rightInARow + 1 })
   })
-  return [...list.values()].slice(-mistakeLimit)
+  return { mistakes: [...list.values()].slice(-mistakeLimit), cleared }
 }
 
 /** A "Review your mistakes" round: up to `count` missed questions, in random order. */

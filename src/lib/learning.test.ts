@@ -34,14 +34,14 @@ describe('KoreaGo quizzes', () => {
 })
 
 describe('KoreaGo streaks', () => {
-  it('counts a UTC learning day once and keeps yesterday’s streak active', () => {
+  it('counts a learning day once and keeps yesterday’s streak active', () => {
     const days = ['2026-10-17', '2026-10-18', '2026-10-18', '2026-10-19']
-    expect(getStreaks(days, new Date('2026-10-20T13:00:00Z'))).toEqual({ streak: 3, longestStreak: 3 })
+    expect(getStreaks(days, new Date(2026, 9, 20, 13))).toEqual({ streak: 3, longestStreak: 3 })
   })
 
   it('keeps the longest streak when the current streak lapses', () => {
     const days = ['2026-10-21', '2026-10-14', '2026-10-15', '2026-10-16']
-    expect(getStreaks(days, new Date('2026-10-23T13:00:00Z'))).toEqual({ streak: 0, longestStreak: 3 })
+    expect(getStreaks(days, new Date(2026, 9, 23, 13))).toEqual({ streak: 0, longestStreak: 3 })
   })
 })
 
@@ -138,17 +138,26 @@ describe('KoreaGo daily goal', () => {
   })
 
   it('shows the last seven days, oldest first, and ignores older ones', () => {
-    const today = new Date('2026-12-24T09:00:00Z')
+    // Local times, so the test means the same in any time zone.
+    const at = (day: number, hour: number, minute = 0) => new Date(2026, 11, day, hour, minute).toISOString()
+    const today = new Date(2026, 11, 24, 9)
     localStorage.setItem(storageKey, JSON.stringify({
       version: 1,
-      lessons: [{ lessonId: 'hangul', at: '2026-12-22T10:00:00Z' }, { lessonId: 'greetings', at: '2026-12-10T10:00:00Z' }],
-      quizzes: [{ quizId: 'review', score: 5, total: 10, at: '2026-12-18T23:59:00Z' }, { quizId: 'hangul', score: 1, total: 3, at: '2026-12-24T08:00:00Z' }],
+      lessons: [{ lessonId: 'hangul', at: at(22, 10) }, { lessonId: 'greetings', at: at(10, 10) }],
+      quizzes: [{ quizId: 'review', score: 5, total: 10, at: at(18, 23, 59) }, { quizId: 'hangul', score: 1, total: 3, at: at(24, 0, 5) }],
     }))
     const { week, todayXp } = readProgress(today)
     expect(week.map(({ day }) => day)).toEqual(['2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'])
     expect(week.map(({ xp }) => xp)).toEqual([25, 0, 0, 0, 10, 0, 5])
     expect(week.map(({ met }) => met)).toEqual([true, false, false, false, false, false, false])
     expect(todayXp).toBe(5)
+  })
+
+  it('rolls the day over at local midnight, not UTC midnight', () => {
+    // Five minutes after local midnight is already "today", wherever the learner is.
+    localStorage.setItem(storageKey, JSON.stringify({ version: 1, lessons: [{ lessonId: 'hangul', at: new Date(2026, 11, 24, 0, 5).toISOString() }], quizzes: [] }))
+    expect(readProgress(new Date(2026, 11, 24, 0, 10))).toMatchObject({ todayXp: 10, streak: 1 })
+    expect(readProgress(new Date(2026, 11, 23, 23, 50)).todayXp).toBe(0)
   })
 
   it('saves a new goal and rejects unknown or corrupted ones', () => {

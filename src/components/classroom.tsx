@@ -1,20 +1,29 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Award, BookOpen, CalendarCheck, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Play, Repeat, RotateCcw, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, BookA, BookOpen, CalendarCheck, Ear, Eraser, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Mic, Play, Repeat, RotateCcw, ScanText, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
 import { clearAfterText, goalOptions, resetProgress, setGoal, type Progress } from '@/lib/progress'
+import { canRecognizeSpeech } from '@/lib/recognition'
 import { useKoreanVoice } from '@/lib/speech'
 import { SyllableBuilder } from './syllable-builder'
 
+const hangulLessonIds = ['hangul', 'hangul-plus', 'batchim']
+
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
-const badges = [
+export const badges = [
   { title: 'First Steps', description: 'Complete your first lesson.', Icon: Star, tone: 'violet', earned: (progress: Progress) => progress.completed.length >= 1 },
   { title: 'On a Roll', description: 'Practice or learn five days in a row.', Icon: Flame, tone: 'coral', earned: (progress: Progress) => progress.longestStreak >= 5 },
   { title: 'Quiz Expert', description: 'Get every answer right in a quiz.', Icon: Target, tone: 'mint', earned: (progress: Progress) => progress.perfectQuiz },
   { title: 'Korean Foundations', description: `Finish all ${lessons.length} lessons.`, Icon: BookOpen, tone: 'butter', earned: (progress: Progress) => progress.completed.length === lessons.length },
   { title: 'Ten-Day Habit', description: 'Practice or learn ten days in a row.', Icon: Zap, tone: 'coral', earned: (progress: Progress) => progress.longestStreak >= 10 },
   { title: 'Gold Star', description: 'Score 80% or more on the final test.', Icon: Award, tone: 'mint', earned: (progress: Progress) => progress.bestFinalPercent >= 80 },
+  { title: 'Hangul Reader', description: 'Finish the three Hangul lessons.', Icon: ScanText, tone: 'violet', earned: (progress: Progress) => hangulLessonIds.every((id) => progress.completed.includes(id)) },
+  { title: 'Good Ears', description: 'Get every letter right in a Hangul sounds round.', Icon: Ear, tone: 'mint', earned: (progress: Progress) => (progress.best.letters ?? 0) === 100 },
+  { title: 'Fluent Reader', description: 'Score 80% or more in reading practice.', Icon: BookA, tone: 'sky', earned: (progress: Progress) => (progress.best.reading ?? 0) >= 80 },
+  { title: 'Clean Slate', description: 'Clear 10 questions from your mistakes.', Icon: Eraser, tone: 'coral', earned: (progress: Progress) => progress.clearedMistakes >= 10 },
+  { title: 'Clear Voice', description: 'Say every word right in a speaking practice round.', Icon: Mic, tone: 'rose', earned: (progress: Progress) => (progress.best.speaking ?? 0) === 100 },
+  { title: 'Goal Getter', description: 'Reach your daily goal seven days in a row.', Icon: CalendarCheck, tone: 'butter', earned: (progress: Progress) => progress.longestGoalStreak >= 7 },
 ] as const
 
 export function Dashboard({ progress, onOpen, onChange }: { progress: Progress; onOpen: (lesson: Lesson) => void; onChange: (next: Progress) => void }) {
@@ -170,6 +179,7 @@ export function BadgeGallery({ progress, onReset }: { progress: Progress; onRese
 
 export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: (id: string) => void; onFlashcards: (lessonId: string) => void; progress: Progress }) {
   const { status: voiceStatus } = useKoreanVoice()
+  const [speechInput] = useState(canRecognizeSpeech)
   return <div className="study-grid">
     <div className="study-main">
       <section className="practice-feature">
@@ -195,6 +205,19 @@ export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: 
           <button className="button-primary" onClick={() => onStart('listening')} disabled={voiceStatus === 'loading'}>Listen to words <ArrowRight size={17} aria-hidden="true" /></button>
           <button className="button-secondary" onClick={() => onStart('letters')} disabled={voiceStatus !== 'ready'}><span lang="ko">ㄱ ㅏ</span> Hangul sounds <ArrowRight size={17} aria-hidden="true" /></button>
           {voiceStatus === 'unavailable' && <span className="feature-note">No Korean voice on this device: words will be shown instead, and Hangul sounds needs a voice to play.</span>}
+        </div>
+      </section>
+      <section className="practice-feature is-reading">
+        <span className="small-icon tone-sky"><ScanText size={21} aria-hidden="true" /></span>
+        <h2>Reading practice</h2><p>See a Hangul block you’ve never met, such as <span lang="ko">밥</span> or <span lang="ko">며</span>, and type how to read it. Ten new blocks every time, built from the letters in the Hangul lessons.</p>
+        <button className="button-primary" onClick={() => onStart('reading')}>Start reading <ArrowRight size={17} aria-hidden="true" /></button>
+      </section>
+      <section className="practice-feature is-speaking">
+        <span className="small-icon tone-rose"><Mic size={21} aria-hidden="true" /></span>
+        <h2>Speaking practice</h2><p>Say five words aloud and your browser checks them. Hear each word first if you like, and try up to three times.</p>
+        <div className="final-meta">
+          <button className="button-primary" onClick={() => onStart('speaking')} disabled={!speechInput}>Start speaking <ArrowRight size={17} aria-hidden="true" /></button>
+          {!speechInput && <span className="feature-note">Speaking practice needs a browser that recognizes speech, such as Chrome or Edge.</span>}
         </div>
       </section>
       <section className="practice-feature is-final">

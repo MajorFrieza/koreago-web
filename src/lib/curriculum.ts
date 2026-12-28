@@ -1,4 +1,4 @@
-import { isVowel, spokenForm } from './hangul'
+import { basicConsonants, basicFinals, basicVowels, buildSyllable, finalSound, isVowel, spokenForm } from './hangul'
 
 export type Word = [korean: string, reading: string, meaning: string]
 
@@ -7,7 +7,8 @@ export type Word = [korean: string, reading: string, meaning: string]
  * `koreanChoices` marks choices written in Hangul, which are shown larger.
  */
 type ChoiceQuestion = { prompt: string; choices: string[]; correct: string; note: string; audio?: string; koreanChoices?: boolean }
-type TypedQuestion = { prompt: string; accepted: string[]; correct: string; note: string }
+/** `show` is Hangul shown large above the answer box, such as the block to read in reading practice. */
+type TypedQuestion = { prompt: string; accepted: string[]; correct: string; note: string; show?: string }
 export type Question = ChoiceQuestion | TypedQuestion
 
 export type Lesson = {
@@ -194,6 +195,8 @@ export const quizTitles: Record<string, string> = {
   listening: 'Listening practice',
   mistakes: 'Mistakes review',
   letters: 'Hangul sounds',
+  reading: 'Reading practice',
+  speaking: 'Speaking practice',
   ...Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.title])),
 }
 
@@ -265,4 +268,61 @@ export function buildLetterQuiz(count = 10, random = Math.random): Question[] {
           : `${letter} makes the “${reading}” sound. You heard ${heard}: ${letter} with ㅏ.`,
     }
   })
+}
+
+/* ---------- Reading practice ---------- */
+
+const pick = <T,>(items: readonly T[], random: () => number) => items[Math.floor(random() * items.length)]
+
+/**
+ * Other ways a learner may fairly read a block: ㄹ at the start between "r" and "l", and 시 as "shi".
+ * The official romanization is always accepted.
+ */
+function readingVariants(consonant: string, vowel: string, reading: string) {
+  const variants = new Set([reading])
+  if (consonant === 'ㄹ') variants.add(`l${reading.slice(1)}`)
+  if (consonant === 'ㅅ' && vowel === 'ㅣ') variants.add(`sh${reading.slice(1)}`)
+  return [...variants]
+}
+
+/**
+ * Builds a "How do you read this block?" round: `count` different blocks made from the basic letters,
+ * about half of them with a final consonant. The learner types the romanization.
+ */
+export function buildReadingQuiz(count = 10, random = Math.random): Question[] {
+  const questions: Question[] = []
+  const seen = new Set<string>()
+  while (questions.length < count) {
+    const [consonant] = pick(basicConsonants, random)
+    const [vowel] = pick(basicVowels, random)
+    const [final] = random() < 0.5 ? pick(basicFinals, random) : ['']
+    const { block, reading } = buildSyllable(consonant, vowel, final)
+    if (seen.has(block)) continue
+    seen.add(block)
+    const startReading = basicConsonants.find(([letter]) => letter === final)?.[1]
+    const notes = [
+      `${block} is ${[consonant, vowel, final].filter(Boolean).join(' + ')}, read “${reading}”.`,
+      consonant === 'ㅇ' ? 'ㅇ is silent at the start.' : '',
+      final === 'ㅇ' ? 'ㅇ at the end says “ng”.' : final && finalSound(final) !== startReading ? `${final} at the end says “${finalSound(final)}”.` : '',
+    ]
+    questions.push({
+      prompt: 'How do you read this block?',
+      show: block,
+      accepted: readingVariants(consonant, vowel, reading),
+      correct: reading,
+      note: notes.filter(Boolean).join(' '),
+    })
+  }
+  return questions
+}
+
+/* ---------- Speaking practice ---------- */
+
+/**
+ * Words for a speaking round, from the vocabulary lessons. Letters are left out (a recognizer hears
+ * words, not ㄱ), and so are numbers, which recognizers often write as digits.
+ */
+export function buildSpeakingRound(count = 5, random = Math.random): Word[] {
+  const pool = lessons.filter((lesson) => !hangulLessons.includes(lesson.id) && lesson.id !== 'numbers').flatMap((lesson) => lesson.words)
+  return shuffle(pool, random).slice(0, count)
 }

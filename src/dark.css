@@ -1,0 +1,101 @@
+/* Dark mode: chosen in the header (or following the device), applied as data-theme="dark" on <html>. */
+
+:root[data-theme='dark'] { color-scheme: dark; background: #141020; }
+
+:root[data-theme='dark'] :is(.classroom, .lesson-dialog, .status-page) {
+  --ink: #ece8f6;
+  --muted: #b5adc8;
+  --faint: #9a92af;
+  --plum: #a88bf5;
+  --plum-dark: #c9b8ff;
+  --plum-fill: #6a48d8;
+  --line: #342c47;
+  --paper: #1c1728;
+  --canvas: #141020;
+}
+
+/* Surfaces */
+:root[data-theme='dark'] .nav-item:hover { background: #261f36; }
+:root[data-theme='dark'] .nav-item.is-current { background: #2e2545; }
+:root[data-theme='dark'] .rail-note { border-color: #342c47; background: #221b31; }
+:root[data-theme='dark'] .crumb-divider { color: #6f6684; }
+:root[data-theme='dark'] .lesson-hero { border-color: #3a2f55; background: #241c38; }
+/* The illustration has a light sky: dim it and fade it in further, so it sits in the dark card. */
+:root[data-theme='dark'] .hero-art { mask-image: linear-gradient(90deg, transparent, #000 60%); }
+:root[data-theme='dark'] .hero-art img { filter: brightness(.62) saturate(1.05); }
+:root[data-theme='dark'] .hero-tag { border-color: #3d3258; background: #2a2140; }
+:root[data-theme='dark'] .hero-index { color: #b9a6f0; }
+:root[data-theme='dark'] .hero-summary { color: #c2b8d6; }
+:root[data-theme='dark'] .button-primary { box-shadow: none; }
+:root[data-theme='dark'] .button-primary:hover:not(:disabled) { background: #7a59e6; box-shadow: none; }
+:root[data-theme='dark'] :is(.button-secondary, .speak-button) { border-color: #3d3258; background: #261f38; }
+:root[data-theme='dark'] :is(.button-secondary, .speak-button):hover:not(:disabled) { background: #2f2646; }
+:root[data-theme='dark'] .speak-button.is-speaking { border-color: var(--plum-fill); background: var(--plum-fill); }
+:root[data-theme='dark'] :is(.lesson-row, .deck-button):hover { border-color: #4a3d6b; background: #211a30; }
+:root[data-theme='dark'] .lesson-row.is-next { border-color: #4a3d6b; background: #201a2f; }
+:root[data-theme='dark'] .row-action { color: #a59cbb; }
+:root[data-theme='dark'] .is-next .row-action { color: #fff; }
+:root[data-theme='dark'] .side-card { box-shadow: none; }
+:root[data-theme='dark'] .stats-grid > div { border-color: #2e2742; background: #211b2f; }
+:root[data-theme='dark'] .side-callout { border-color: #342c47; background: #241d36; }
+:root[data-theme='dark'] :is(.callout-link, .icon-button):hover { background: #2e2545; }
+:root[data-theme='dark'] .practice-feature { border-color: #352b50; background: #231c36; }
+:root[data-theme='dark'] .practice-feature.is-final { border-color: #3e3420; background: #2a2418; }
+:root[data-theme='dark'] .practice-feature.is-listening { border-color: #24402f; background: #182a22; }
+:root[data-theme='dark'] .practice-feature.is-mistakes { border-color: #45291f; background: #2d1d1a; }
+:root[data-theme='dark'] .practice-feature.is-reading { border-color: #243652; background: #18243a; }
+:root[data-theme='dark'] .practice-feature.is-speaking { border-color: #4a2440; background: #2b1828; }
+:root[data-theme='dark'] .lesson-overlay { background: #050309b3; }
+:root[data-theme='dark'] .lesson-dialog { box-shadow: 0 20px 65px #000a; }
+:root[data-theme='dark'] .tip-box { background: #261f38; }
+:root[data-theme='dark'] .audio-note { background: #211b2f; }
+:root[data-theme='dark'] .lesson-card { background: #1f1a2c; }
+:root[data-theme='dark'] .lesson-card span { background: #1c1728f0; box-shadow: none; }
+:root[data-theme='dark'] .save-notice { border-color: #4a2a24; background: #2d1a17; color: #f0a593; }
+
+/* Tones */
+:root[data-theme='dark'] :is(.tone-violet, .block-consonant) { background: #2c2442; color: #c4b2fa; }
+:root[data-theme='dark'] .tone-coral { background: #3a2320; color: #f0a593; }
+:root[data-theme='dark'] :is(.tone-mint, .block-vowel, .row-action.is-done) { background: #1c3329; color: #7fd3ad; }
+:root[data-theme='dark'] :is(.tone-butter, .block-final) { background: #3a301b; color: #e8c27a; }
+:root[data-theme='dark'] .tone-sky { background: #1d2c3d; color: #8dbbea; }
+:root[data-theme='dark'] .tone-rose { background: #3a1f33; color: #f0a2d2; }
+:root[data-theme='dark'] .badge-coin { outline-color: #0004; }
+:root[data-theme='dark'] .badge-coin.is-unearned { border-color: color-mix(in srgb, currentColor 25%, #1c1728); }
+:root[data-theme='dark'] .gallery-badge .count-pill.unlocked { border-color: #24402f; background: #1c3329; color: #7fd3ad; }
+:root[data-theme='dark'] .completed-label { color: #7fd3ad; }
+:root[data-theme='dark'] .form-error { color: #f19a8e; }
+
+/* Progress */
+:root[data-theme='dark'] .progress-ring circle { stroke: #2e2742; }
+:root[data-theme='dark'] .progress-ring .ring-value { stroke: #9d7ff0; }
+:root[data-theme='dark'] .goal-card.is-met .ring-value { stroke: #e0ad35; }
+:root[data-theme='dark'] .goal-dot { border-color: #3a3150; }
+:root[data-theme='dark'] .goal-week li.is-met .goal-dot { border-color: #d9a320; }
+:root[data-theme='dark'] .goal-week li.is-today .goal-dot { border-color: var(--plum); }
+:root[data-theme='dark'] .quiz-steps progress { background: #2e2742; }
+:root[data-theme='dark'] .quiz-steps progress::-webkit-progress-bar { background: #2e2742; }
+
+/* Quizzes */
+:root[data-theme='dark'] .quiz-choice span { background: #2c2442; color: #c4b2fa; }
+:root[data-theme='dark'] .quiz-choice.is-selected { border-color: #7d63c4; background: #2a2142; }
+:root[data-theme='dark'] :is(.quiz-choice.is-correct, .quiz-feedback.is-correct) { border-color: #2f5a45; background: #172a21; color: #8fdcb8; }
+:root[data-theme='dark'] :is(.quiz-choice.is-incorrect, .quiz-feedback.is-incorrect) { border-color: #5a2f2a; background: #2d1a17; color: #f3a99c; }
+:root[data-theme='dark'] .written-answer input { border-color: #3d3258; background: #161222; }
+:root[data-theme='dark'] .listen-button { border-color: #24402f; background: #182a22; color: #8fdcb8; }
+:root[data-theme='dark'] .listen-button:hover { background: #1e3529; }
+:root[data-theme='dark'] .listen-button.is-speaking { border-color: #237659; background: #237659; color: #fff; }
+
+/* Syllable builder, goal and flashcards */
+:root[data-theme='dark'] .builder-result { background: #221b33; }
+:root[data-theme='dark'] .block-diagram { border-color: #4a3d6b; }
+:root[data-theme='dark'] :is(.picker-letter, .goal-options button):hover { border-color: #4a3d6b; background: #241d36; }
+:root[data-theme='dark'] .picker-letter.is-selected { border-color: var(--plum-fill); background: var(--plum-fill); }
+:root[data-theme='dark'] .goal-options button.is-selected { border-color: var(--plum); background: #2c2442; }
+:root[data-theme='dark'] .flashcard-face { border-color: #3d3258; }
+:root[data-theme='dark'] .flashcard-front { background: linear-gradient(160deg, #2a2142, #231c38); }
+:root[data-theme='dark'] .flashcard-back { background: #1c1728; }
+:root[data-theme='dark'] .flashcard:hover .flashcard-face { border-color: #4a3d6b; }
+
+/* Focus rings stay visible on dark backgrounds. */
+:root[data-theme='dark'] :is(.classroom, .lesson-dialog, .status-page) :focus-visible { outline-color: #b49cf7 !important; }

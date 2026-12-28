@@ -40,7 +40,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 | ![Final test question “What sound does ㅏ make?” answered correctly, with feedback](docs/screenshots/quiz.webp) | ![Final test result: 19 of 20 correct, “Outstanding! So close to perfect!”, Gold star 95% and 95 XP earned](docs/screenshots/result.webp) |
 | **Quiz.** Instant feedback with a short explanation after each answer. | **Results.** A score, feedback and a Gold, Silver or Bronze star. |
 | ![Mistakes review question “What comes just before 열?” answered correctly with 아홉, question 1 of 3](docs/screenshots/mistakes.webp) | ![Badges page with six badges, earned and not yet earned, and a Start over card](docs/screenshots/badges.webp) |
-| **Review your mistakes.** Missed questions come back until you get them right twice in a row. | **Badges.** Six milestones, and an option to reset your progress. |
+| **Review your mistakes.** Missed questions come back until you get them right twice in a row. | **Badges.** Twelve milestones, and an option to reset your progress. |
 
 ## Features
 
@@ -52,12 +52,16 @@ Taken from the live site with some sample progress. Select an image to see it at
 - **Mixed review:** one question from each lesson.
 - **Listening practice:** hear ten words from across the lessons and pick what each one means, with new words every time. On a device without a Korean voice, the word is shown instead.
 - **Review your mistakes:** every question you miss, in any quiz, is saved to a review list. A round asks up to ten of them, and a question leaves the list once you answer it right twice in a row.
+- **Reading practice:** see a Hangul block you've never met, such as 밥 or 며, and type how to read it (bap, myeo). Each round has ten new blocks built from the letters in the Hangul lessons, and the answer splits the block into its letters, with a 🔊 button.
+- **Speaking practice:** say five words aloud and the browser's speech recognition checks them. You can hear each word first and try up to three times. It works in browsers that recognize speech, such as Chrome and Edge; the browser turns your voice into text with its own speech service, and KoreaGo doesn't record or keep any audio.
 - **Hangul sounds:** a “Which letter did you hear?” round of ten letters from the whole alphabet. The app plays a letter’s sound (ㄱ as 가, ㅏ as 아), and you pick the letter from three of the same kind, so you have to listen, not guess from the shape. This round needs a Korean voice.
 - **Flashcards:** flip through any lesson's words, with Korean on the front and the reading and meaning on the back. Each card can be read aloud, the deck can be shuffled, and the arrow keys move between cards.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
-- **Daily goal:** pick Casual (10 XP), Regular (20 XP) or Serious (40 XP) a day. A ring on the Learn page fills as you earn XP today and turns gold when you reach the goal, and a row of seven dots shows which days of the past week you hit it.
-- **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and six badges, including a Gold Star for 80% or more on the final test.
+- **Daily goal:** pick Casual (10 XP), Regular (20 XP) or Serious (40 XP) a day. A ring on the Learn page fills as you earn XP today and turns gold when you reach the goal, and a row of seven dots shows which days of the past week you hit it. Days roll over at your local midnight, for the goal and the streak alike.
+- **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and twelve badges, from a Gold Star for 80% or more on the final test to Clear Voice for a perfect speaking round and Goal Getter for seven goal days in a row.
 - **No account needed:** progress saves in the browser and stays in sync across open tabs. Learners can reset it from the Badges page.
+- **Install as an app:** in Chrome, Edge or Android, an Install app button adds KoreaGo to the home screen or desktop. After one visit it also works offline.
+- **Dark mode:** the button in the header switches between your device's setting, light and dark.
 - **Works everywhere:** a responsive layout for phones, tablets and desktops, keyboard navigation and screen reader labels.
 
 ## Technology stack
@@ -65,12 +69,13 @@ Taken from the live site with some sample progress. Select an image to see it at
 | Area | Tools |
 | --- | --- |
 | App | React 19, TypeScript |
-| Audio | Web Speech API (`speechSynthesis`) |
+| Audio | Web Speech API: `speechSynthesis` to speak, speech recognition to listen |
 | Build | Vite |
 | Routing | TanStack Router |
 | Styling | Plain CSS, Radix UI dialog, Lucide icons |
 | Fonts | Outfit, DM Sans, Noto Sans KR |
 | Saved progress | Browser `localStorage` |
+| Offline and install | Web app manifest and a service worker |
 | Tests and checks | Vitest, Testing Library, ESLint |
 | Hosting | GitHub Pages, deployed with GitHub Actions |
 
@@ -105,10 +110,15 @@ src/
   home.tsx              Classroom page (Learn / Practice / Badges)
   base.css              Browser reset styles
   classroom.css         App styles
-  components/           Dashboard, lesson dialog, quiz, flashcards, syllable builder, error pages
+  dark.css              Dark mode
+  components/           Dashboard, lesson dialog, quiz, flashcards, syllable builder, speaking practice, header, error pages
   lib/curriculum.ts     Lessons, words, quiz questions and the final test
   lib/progress.ts       Saved progress, mistakes, streaks, XP and score feedback
   lib/hangul.ts         Hangul letters: their sounds and building syllable blocks
+  lib/speech.ts         Speaking Korean aloud; lib/recognition.ts listens for it
+  lib/theme.ts          Light and dark mode; lib/install.ts the Install app button
+public/sw.js            Service worker, for offline use
+public/manifest.webmanifest, public/icons/   What an installed app is called and looks like
 public/img/lessons/     Illustrated lesson cards from the desktop app
 docs/                   README screenshots and demo
 ```
@@ -119,6 +129,8 @@ To add or edit lesson content, change `src/lib/curriculum.ts`.
 
 - **No server or database.** Everything runs in the browser, so the site is free to host on GitHub Pages and has nothing to maintain. The trade-off is that progress stays on one device and browser.
 - **Content lives in one typed file.** All lessons and questions are in `curriculum.ts`. The tests check that every answer is one of its choices, that lesson images are valid and that no word appears twice in a lesson.
+- **A hand-written service worker.** Pages load from the network first, so a new release shows up at once, and fall back to the saved app offline. Scripts, styles and images come from the cache and refresh in the background. It's about 40 lines, so no build plugin is needed.
+- **Dark mode without a flash.** A tiny script in `index.html` applies the saved theme before the page draws; the app then keeps it in step with the device setting.
 - **Light images.** The desktop app's lesson cards were about 3 MB each; they're resized to WebP at about 150 KB each and load only when a lesson opens.
 
 ## Credits
