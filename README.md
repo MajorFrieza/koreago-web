@@ -2,7 +2,7 @@
 
 [![Deploy to GitHub Pages](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml/badge.svg)](https://github.com/MajorFrieza/koreago-web/actions/workflows/deploy.yml)
 
-A friendly way to start learning Korean in the browser. Twelve short lessons go from your first Hangul letter to asking simple questions. Each lesson has key words with romanization and a tip, and most have an illustrated lesson card. A syllable builder shows how letters join into blocks, final consonants included. Learners practice with quizzes and a 20-question final test, and collect XP, streaks and badges along the way.
+A friendly way to start learning Korean in the browser. Fifteen short lessons go from your first Hangul letter to shopping, telling the time and finding your way. Each lesson has key words with romanization and a tip, and most have an illustrated lesson card. A syllable builder shows how letters join into blocks, final consonants included. Learners practice with quizzes, spaced review, sentence building and a 20-question final test, and collect XP, streaks and badges along the way.
 
 KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app](https://github.com/MajorFrieza/Language-Learning-app).
 
@@ -48,13 +48,15 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 ## Features
 
-- **Twelve beginner lessons:** three on Hangul (all 14 basic consonants, 10 basic vowels and final consonants), then greetings, numbers 1–10, colors, food and dining, family, days of the week, everyday verbs, adjectives, and question words. That's 128 words, letters and phrases in all.
+- **Fifteen beginner lessons:** three on Hangul (all 14 basic consonants, 10 basic vowels and final consonants), then greetings, numbers 1–10, colors, food and dining, shopping, family, days of the week, time of day, everyday verbs, adjectives, question words, and finding your way. That's 158 words, letters and phrases in all.
 - **Syllable builder:** pick a consonant, a vowel and an optional final consonant and watch them join into one block (ㄱ + ㅏ = 가, ㅎ + ㅏ + ㄴ = 한). It shows the romanization, plays the sound, and explains where each letter sits and how a final consonant sounds (ㅅ at the end says “t”). It's on the Learn page and in all three Hangul lessons.
-- **Lesson content:** every word comes with Hangul, romanization and an English meaning, plus a "Good to know" tip. The lessons from the desktop app also have an illustrated lesson card.
+- **Lesson content:** every word comes with Hangul, romanization and an English meaning, plus a "Good to know" tip. The twelve lessons from the desktop app also have an illustrated lesson card.
 - **Audio pronunciation:** a speaker button beside every word reads it aloud in Korean, using the browser's built-in Korean voice (in Chrome, Edge and Safari). If the device has no Korean voice, the lesson says how to get one.
 - **Quizzes by topic:** three questions per lesson, with multiple choice, true or false, and typed answers. Typed answers accept Hangul or romanization.
 - **Mixed review:** one question from each lesson.
 - **Listening practice:** hear ten words from across the lessons and pick what each one means, with new words every time. On a device without a Korean voice, the word is shown instead.
+- **Spaced review:** when you finish a lesson, its words come back for review the next day. Each right answer pushes a word further out, to 3, 7, 14 and then 30 days; a wrong answer brings it back the next day. The Practice page and the dashboard show how many words are due.
+- **Sentence building:** put scrambled word tiles in order to make a Korean sentence, such as 저는 밥을 먹어요 (I eat rice). There are eight sentences a round, picked from 13. Each answer explains the words and particles, and other fair word orders count as right.
 - **Review your mistakes:** every question you miss, in any quiz, is saved to a review list. A round asks up to ten of them, and a question leaves the list once you answer it right twice in a row.
 - **Reading practice:** see a Hangul block you've never met, such as 밥 or 며, and type how to read it (bap, myeo). Each round has ten new blocks built from the letters in the Hangul lessons, and the answer splits the block into its letters, with a 🔊 button.
 - **Speaking practice:** say five words aloud and the browser's speech recognition checks them. You can hear each word first and try up to three times. It works in browsers that recognize speech, such as Chrome and Edge; the browser turns your voice into text with its own speech service, and KoreaGo doesn't record or keep any audio.
@@ -62,6 +64,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 - **Flashcards:** flip through any lesson's words, with Korean on the front and the reading and meaning on the back. Each card can be read aloud, the deck can be shuffled, and the arrow keys move between cards.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
 - **Daily goal:** pick Casual (10 XP), Regular (20 XP) or Serious (40 XP) a day. A ring on the Learn page fills as you earn XP today and turns gold when you reach the goal, and a row of seven dots shows which days of the past week you hit it. Days roll over at your local midnight, for the goal and the streak alike.
+- **Sound effects and a celebration:** a short chime for a right answer and a softer tone for a wrong one. When you reach your daily goal, confetti falls and a message pops up. Turn sounds off with the bell in the header; with reduced motion on, the confetti is skipped.
 - **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and twelve badges, from a Gold Star for 80% or more on the final test to Clear Voice for a perfect speaking round and Goal Getter for seven goal days in a row.
 - **No account needed:** progress saves in the browser and stays in sync across open tabs. Learners can reset it from the Badges page.
 - **Install as an app:** in Chrome, Edge or Android, an Install app button adds KoreaGo to the home screen or desktop. After one visit it also works offline.
@@ -73,7 +76,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 | Area | Tools |
 | --- | --- |
 | App | React 19, TypeScript |
-| Audio | Web Speech API: `speechSynthesis` to speak, speech recognition to listen |
+| Audio | Web Speech API: `speechSynthesis` to speak, speech recognition to listen; Web Audio API for sound effects |
 | Build | Vite |
 | Routing | TanStack Router |
 | Styling | Plain CSS, Radix UI dialog, Lucide icons |
@@ -115,12 +118,13 @@ src/
   base.css              Browser reset styles
   classroom.css         App styles
   dark.css              Dark mode
-  components/           Dashboard, lesson dialog, quiz, flashcards, syllable builder, speaking practice, header, error pages
-  lib/curriculum.ts     Lessons, words, quiz questions and the final test
-  lib/progress.ts       Saved progress, mistakes, streaks, XP and score feedback
+  components/           Dashboard, lesson dialog, quiz, sentence tiles, flashcards, syllable builder, speaking practice, goal celebration, header, error pages
+  lib/curriculum.ts     Lessons, words, quiz questions, sentences and the final test
+  lib/progress.ts       Saved progress, mistakes, spaced review, streaks, XP and score feedback
   lib/hangul.ts         Hangul letters: their sounds and building syllable blocks
   lib/speech.ts         Speaking Korean aloud; lib/recognition.ts listens for it
   lib/theme.ts          Light and dark mode; lib/install.ts the Install app button
+  lib/sounds.ts         Sound effects, made with the Web Audio API
 public/sw.js            Service worker, for offline use
 public/manifest.webmanifest, public/icons/   What an installed app is called and looks like
 public/img/lessons/     Illustrated lesson cards from the desktop app
@@ -132,8 +136,10 @@ To add or edit lesson content, change `src/lib/curriculum.ts`.
 ## Technical decisions
 
 - **No server or database.** Everything runs in the browser, so the site is free to host on GitHub Pages and has nothing to maintain. The trade-off is that progress stays on one device and browser.
-- **Content lives in one typed file.** All lessons and questions are in `curriculum.ts`. The tests check that every answer is one of its choices, that lesson images are valid and that no word appears twice in a lesson.
+- **Content lives in one typed file.** All lessons and questions are in `curriculum.ts`. The tests check that every answer is one of its choices, that lesson images are valid and that no word is taught twice across the course.
 - **A hand-written service worker.** Pages load from the network first, so a new release shows up at once, and fall back to the saved app offline. Scripts, styles and images come from the cache and refresh in the background. It's about 40 lines, so no build plugin is needed.
+- **Spaced review works out its schedule.** Only words you've reviewed are saved with their next date. A finished lesson's other words count as due the day after the lesson, so progress saved before this feature needs no conversion.
+- **Sound effects without audio files.** Each effect is a few notes made with the Web Audio API, so there's nothing extra to download or cache.
 - **Dark mode without a flash.** A tiny script in `index.html` applies the saved theme before the page draws; the app then keeps it in step with the device setting.
 - **Light images.** The desktop app's lesson cards were about 3 MB each; they're resized to WebP at about 150 KB each and load only when a lesson opens.
 

@@ -9,7 +9,12 @@ export type Word = [korean: string, reading: string, meaning: string]
 type ChoiceQuestion = { prompt: string; choices: string[]; correct: string; note: string; audio?: string; koreanChoices?: boolean }
 /** `show` is Hangul shown large above the answer box, such as the block to read in reading practice. */
 type TypedQuestion = { prompt: string; accepted: string[]; correct: string; note: string; show?: string }
-export type Question = ChoiceQuestion | TypedQuestion
+/**
+ * Sentence building: put the `tiles`, shown in this scrambled order, into a sentence. The answer is
+ * the tiles joined by spaces; `accepted` lists every fair order, starting with the most natural.
+ */
+export type OrderQuestion = { prompt: string; tiles: string[]; accepted: string[]; correct: string; note: string }
+export type Question = ChoiceQuestion | TypedQuestion | OrderQuestion
 
 export type Lesson = {
   id: string
@@ -107,6 +112,16 @@ export const lessons: Lesson[] = [
     ],
   },
   {
+    id: 'shopping', title: 'Shopping', summary: 'Ask how much things cost, and buy them.', minutes: 7, glyph: '원', tone: 'mint',
+    tip: 'Prices are in 원 (won). Point at something and ask 이거 얼마예요? (How much is this?). At a market you can try 깎아 주세요 for a small discount.',
+    words: [['얼마예요?', 'eolmayeyo?', 'How much is it?'], ['이거', 'igeo', 'This one'], ['원', 'won', 'Won (Korean money)'], ['돈', 'don', 'Money'], ['가게', 'gage', 'Shop, store'], ['사다', 'sada', 'To buy'], ['비싸요', 'bissayo', 'It’s expensive'], ['싸요', 'ssayo', 'It’s cheap'], ['카드', 'kadeu', 'Card'], ['깎아 주세요', 'kkakka juseyo', 'Please give me a discount']],
+    questions: [
+      { prompt: 'How do you ask “How much is this?”', choices: ['이거 얼마예요?', '이거 맛있어요?', '이거 어디예요?'], correct: '이거 얼마예요?', note: '이거 means “this one” and 얼마예요? asks the price.' },
+      { prompt: 'What does 비싸요 mean?', choices: ['It’s cheap', 'It’s expensive', 'It’s delicious'], correct: 'It’s expensive', note: '비싸요 is “it’s expensive”; 싸요 is “it’s cheap.”' },
+      { prompt: 'Type the verb “to buy” (Hangul or romanization).', accepted: ['사다', 'sada'], correct: '사다 (sada)', note: '사다 is to buy. You’ll hear 사요 in polite speech.' },
+    ],
+  },
+  {
     id: 'family', title: 'Family members', summary: 'Talk about the people in your family.', minutes: 6, glyph: '가족', tone: 'violet',
     tip: 'Korean distinguishes informal family terms like 엄마 and 아빠 from more formal ones like 어머니 and 아버지.',
     image: 'img/lessons/family.webp',
@@ -126,6 +141,16 @@ export const lessons: Lesson[] = [
       { prompt: 'Which day is 금요일?', choices: ['Friday', 'Sunday', 'Monday'], correct: 'Friday', note: '금요일 comes after 목요일 (Thursday).' },
       { prompt: 'Type the word for “today” (Hangul or romanization).', accepted: ['오늘', 'oneul'], correct: '오늘 (oneul)', note: '오늘 is today; 내일 is tomorrow.' },
       { prompt: 'What does 토요일 mean?', choices: ['Monday', 'Thursday', 'Saturday'], correct: 'Saturday', note: '토요일 is Saturday, followed by 일요일 (Sunday).' },
+    ],
+  },
+  {
+    id: 'time', title: 'Time of day', summary: 'Say what time it is and when you do things.', minutes: 7, glyph: '시', tone: 'butter',
+    tip: 'Ask 지금 몇 시예요? for “What time is it now?” Hours use native Korean numbers and minutes use Sino-Korean ones: 두 시 is two o’clock and 십 분 is ten minutes. Add 에 to a time to say when: 아침에 means “in the morning.”',
+    words: [['지금', 'jigeum', 'Now'], ['몇 시예요?', 'myeot siyeyo?', 'What time is it?'], ['시', 'si', 'O’clock, hour'], ['분', 'bun', 'Minute'], ['아침', 'achim', 'Morning, breakfast'], ['점심', 'jeomsim', 'Lunch, midday'], ['저녁', 'jeonyeok', 'Evening, dinner'], ['밤', 'bam', 'Night'], ['주말', 'jumal', 'Weekend'], ['매일', 'maeil', 'Every day']],
+    questions: [
+      { prompt: 'What does 저녁 mean?', choices: ['Morning', 'Evening', 'Night'], correct: 'Evening', note: '저녁 is evening, and also dinner. 아침 is morning and 밤 is night.' },
+      { prompt: '주말 means the weekend.', choices: ['True', 'False'], correct: 'True', note: '주말 is the weekend: 토요일 and 일요일.' },
+      { prompt: 'Type the word for “now” (Hangul or romanization).', accepted: ['지금', 'jigeum'], correct: '지금 (jigeum)', note: '지금 몇 시예요? asks what time it is now.' },
     ],
   },
   {
@@ -159,6 +184,16 @@ export const lessons: Lesson[] = [
       { prompt: 'Which word asks “where”?', choices: ['왜', '어디', '누구'], correct: '어디', note: '어디 asks about a location.' },
       { prompt: 'Type the word for “what” (Hangul or romanization).', accepted: ['뭐', 'mwo'], correct: '뭐 (mwo)', note: '뭐 means “what” and 왜 means “why.”' },
       { prompt: 'What does 언제 ask about?', choices: ['A person', 'A place', 'A time'], correct: 'A time', note: '언제 means “when.”' },
+    ],
+  },
+  {
+    id: 'directions', title: 'Finding your way', summary: 'Ask for directions and understand the answer.', minutes: 8, glyph: '길', tone: 'coral',
+    tip: 'Name the place, then ask where it is: 역이 어디예요? means “Where is the station?” Answers often use 에 있어요 (is at): 오른쪽에 있어요 means “It’s on the right.”',
+    words: [['길', 'gil', 'Road, way'], ['역', 'yeok', 'Station'], ['화장실', 'hwajangsil', 'Restroom'], ['여기', 'yeogi', 'Here'], ['저기', 'jeogi', 'Over there'], ['오른쪽', 'oreunjjok', 'Right side'], ['왼쪽', 'oenjjok', 'Left side'], ['똑바로', 'ttokbaro', 'Straight ahead'], ['가까워요', 'gakkawoyo', 'It’s close'], ['멀어요', 'meoreoyo', 'It’s far']],
+    questions: [
+      { prompt: 'Which word means “left”?', choices: ['오른쪽', '왼쪽', '똑바로'], correct: '왼쪽', note: '왼쪽 is left, 오른쪽 is right and 똑바로 is straight ahead.' },
+      { prompt: 'What does 역이 어디예요? ask?', choices: ['Where is the station?', 'Is the station far?', 'When does the train come?'], correct: 'Where is the station?', note: '역 is a station and 어디예요? asks where something is.' },
+      { prompt: '가까워요 means “It’s far.”', choices: ['True', 'False'], correct: 'False', note: '가까워요 is “it’s close”; 멀어요 is “it’s far.”' },
     ],
   },
 ]
@@ -197,6 +232,8 @@ export const quizTitles: Record<string, string> = {
   letters: 'Hangul sounds',
   reading: 'Reading practice',
   speaking: 'Speaking practice',
+  sentences: 'Sentence building',
+  spaced: 'Spaced review',
   ...Object.fromEntries(lessons.map((lesson) => [lesson.id, lesson.title])),
 }
 
@@ -230,19 +267,26 @@ const hangulLessons = ['hangul', 'hangul-plus']
  * lessons are left out because their letters share meanings ("A consonant"), so the choices wouldn't tell them apart.
  */
 export function buildListeningQuiz(count = 10, random = Math.random): Question[] {
-  const pool = lessons.filter((lesson) => !hangulLessons.includes(lesson.id)).flatMap((lesson) => lesson.words.map((word) => ({ lesson, word })))
-  const everyMeaning = pool.map(({ word }) => word[2])
-  return shuffle(pool, random).slice(0, count).map(({ lesson, word: [korean, reading, meaning] }) => {
-    const sameLesson = shuffle(lesson.words.map((word) => word[2]), random)
-    const wrong = [...new Set([...sameLesson, ...shuffle(everyMeaning, random)])].filter((choice) => choice !== meaning).slice(0, 2)
-    return {
-      prompt: 'Listen, then choose what it means.',
-      audio: korean,
-      choices: shuffle([meaning, ...wrong], random),
-      correct: meaning,
-      note: `${korean} (${reading}) means “${meaning}.”`,
-    }
-  })
+  return shuffle(vocabulary(), random).slice(0, count).map((entry) => ({ prompt: 'Listen, then choose what it means.', audio: entry.word[0], ...meaningChoices(entry, random) }))
+}
+
+type VocabularyEntry = { lesson: Lesson; word: Word }
+
+/** Every word of the vocabulary lessons, with its lesson: all but the single letters of the Hangul lessons. */
+export const vocabulary = (): VocabularyEntry[] => lessons.filter((lesson) => !hangulLessons.includes(lesson.id)).flatMap((lesson) => lesson.words.map((word) => ({ lesson, word })))
+
+/** Three meanings to choose from, one of them right. Wrong choices come from the same lesson first, so they're plausible. */
+function meaningChoices({ lesson, word: [korean, reading, meaning] }: VocabularyEntry, random: () => number) {
+  const sameLesson = shuffle(lesson.words.map((word) => word[2]), random)
+  const everyMeaning = shuffle(vocabulary().map(({ word }) => word[2]), random)
+  const wrong = [...new Set([...sameLesson, ...everyMeaning])].filter((choice) => choice !== meaning).slice(0, 2)
+  return { choices: shuffle([meaning, ...wrong], random), correct: meaning, note: `${korean} (${reading}) means “${meaning}.”` }
+}
+
+/** A spaced review question: see a word you've learned and pick what it means. Undefined for a word that isn't in a vocabulary lesson. */
+export function meaningQuestion(korean: string, random = Math.random): Question | undefined {
+  const entry = vocabulary().find(({ word }) => word[0] === korean)
+  return entry && { prompt: 'What does this word mean?', show: korean, ...meaningChoices(entry, random) }
 }
 
 /** The single letters taught in the Hangul lessons, such as ㄱ and ㅏ (not syllables like 가). */
@@ -316,6 +360,36 @@ export function buildReadingQuiz(count = 10, random = Math.random): Question[] {
   return questions
 }
 
+/* ---------- Sentence building ---------- */
+
+/** Sentences built from the lessons' words. `also` lists other orders a Korean speaker would accept. */
+export const sentences: { korean: string; english: string; note: string; also?: string[] }[] = [
+  { korean: '저는 밥을 먹어요', english: 'I eat rice.', note: '저는 (jeoneun) is “I”, 밥을 (babeul) is “rice”, with 을 marking what you eat, and 먹어요 (meogeoyo) is “eat”. In Korean the verb comes last.' },
+  { korean: '물 한 잔 주세요', english: 'A glass of water, please.', note: '물 (mul) is water, 한 잔 (han jan) is one glass, and 주세요 (juseyo) makes it a polite request.' },
+  { korean: '실례지만 화장실이 어디예요?', english: 'Excuse me, where is the restroom?', note: '실례지만 (sillyejiman) is “excuse me”, 화장실이 (hwajangsiri) is “the restroom”, and 어디예요? (eodiyeyo?) asks where it is.' },
+  { korean: '역은 오른쪽에 있어요', english: 'The station is on the right.', note: '역은 (yeogeun) is “the station”, 오른쪽에 (oreunjjoge) is “on the right”, and 있어요 (isseoyo) is “is there”. The verb comes last.' },
+  { korean: '지금 몇 시예요?', english: 'What time is it now?', note: '지금 (jigeum) is “now”, and 몇 시예요? (myeot siyeyo?) asks what hour it is.' },
+  { korean: '이 가방은 얼마예요?', english: 'How much is this bag?', note: '이 (i) is “this”, 가방은 (gabangeun) is “the bag”, and 얼마예요? (eolmayeyo?) asks the price. 이 comes just before the thing it points to.' },
+  { korean: '내일 학교에 가요', english: 'I’m going to school tomorrow.', note: '내일 (naeil) is “tomorrow”, 학교에 (hakgyoe) is “to school”, and 가요 (gayo) is “go”. Time words usually come first.', also: ['학교에 내일 가요'] },
+  { korean: '김치가 정말 맛있어요', english: 'The kimchi is really delicious.', note: '김치가 (gimchiga) is “the kimchi”, 정말 (jeongmal) is “really”, and 맛있어요 (masisseoyo) is “is delicious”.' },
+  { korean: '저는 아침에 커피를 마셔요', english: 'I drink coffee in the morning.', note: '아침에 (achime) is “in the morning”, 커피를 (keopireul) is “coffee”, with 를 marking what you drink, and 마셔요 (masyeoyo) is “drink”.', also: ['아침에 저는 커피를 마셔요'] },
+  { korean: '엄마는 집에 있어요', english: 'Mom is at home.', note: '엄마는 (eommaneun) is “mom”, 집에 (jibe) is “at home”, and 있어요 (isseoyo) is “is there”.' },
+  { korean: '주말에 친구를 만나요', english: 'I meet a friend on the weekend.', note: '주말에 (jumare) is “on the weekend”, 친구를 (chingureul) is “a friend”, with 를 marking who you meet, and 만나요 (mannayo) is “meet”.', also: ['친구를 주말에 만나요'] },
+  { korean: '저는 한국어를 공부해요', english: 'I study Korean.', note: '한국어를 (hangugeoreul) is “Korean”, the language, with 를 marking what you study, and 공부해요 (gongbuhaeyo) is “study”.' },
+  { korean: '이 빨간 가방은 비싸요', english: 'This red bag is expensive.', note: '이 (i) is “this”, 빨간 (ppalgan) is “red”, 가방은 (gabangeun) is “the bag”, and 비싸요 (bissayo) is “is expensive”. Describing words come before the noun.' },
+]
+
+/** A sentence building round: `count` sentences, each with its words scrambled into an order that isn't already right. */
+export function buildSentenceQuiz(count = 8, random = Math.random): Question[] {
+  return shuffle(sentences, random).slice(0, count).map(({ korean, english, note, also = [] }) => {
+    const accepted = [korean, ...also]
+    let tiles = shuffle(korean.split(' '), random)
+    for (let tries = 0; tries < 20 && accepted.includes(tiles.join(' ')); tries++) tiles = shuffle(tiles, random)
+    if (accepted.includes(tiles.join(' '))) tiles = [...tiles.slice(1), tiles[0]]
+    return { prompt: `Build the sentence: “${english}”`, tiles, accepted, correct: korean, note }
+  })
+}
+
 /* ---------- Speaking practice ---------- */
 
 /**
@@ -323,6 +397,6 @@ export function buildReadingQuiz(count = 10, random = Math.random): Question[] {
  * words, not ㄱ), and so are numbers, which recognizers often write as digits.
  */
 export function buildSpeakingRound(count = 5, random = Math.random): Word[] {
-  const pool = lessons.filter((lesson) => !hangulLessons.includes(lesson.id) && lesson.id !== 'numbers').flatMap((lesson) => lesson.words)
+  const pool = vocabulary().filter(({ lesson }) => lesson.id !== 'numbers').map(({ word }) => word)
   return shuffle(pool, random).slice(0, count)
 }

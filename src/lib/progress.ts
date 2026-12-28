@@ -1,4 +1,4 @@
-import { getQuestions, isCorrect, lessons, shuffle, type Question } from './curriculum'
+import { getQuestions, isCorrect, lessons, meaningQuestion, shuffle, vocabulary, type Question } from './curriculum'
 
 export type QuizResult = { quizId: string; score: number; total: number }
 
@@ -22,6 +22,10 @@ export type Progress = {
   clearedMistakes: number
   /** The longest run of days in a row that reached the daily goal. */
   longestGoalStreak: number
+  /** Spaced review: words due today, words being reviewed in all, and the next day one comes due when none are due now. */
+  dueWords: number
+  reviewWords: number
+  nextReview: string | null
 }
 
 export type DayResult = { day: string; xp: number; met: boolean }
@@ -57,7 +61,13 @@ type LessonRecord = { lessonId: string; at: string }
 type QuizRecord = { quizId: string; score: number; total: number; at: string }
 /** A question the learner got wrong, and how many times in a row they have answered it right since. */
 type MistakeRecord = { key: string; question: Question; rightInARow: number }
-type Stored = { version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[]; mistakes: MistakeRecord[]; goal?: number; cleared?: number }
+/** Where a word is in spaced review: its step in `reviewSteps` and the local day it's next due. */
+type ReviewRecord = { step: number; due: string }
+type Stored = {
+  version: 1; lessons: LessonRecord[]; quizzes: QuizRecord[]; mistakes: MistakeRecord[]; goal?: number; cleared?: number
+  /** Spaced review, keyed by the word in Hangul. A finished lesson's words that aren't here yet are due the day after it. */
+  reviews?: Record<string, ReviewRecord>
+}
 
 const emptyStore = (): Stored => ({ version: 1, lessons: [], quizzes: [], mistakes: [] })
 
@@ -72,7 +82,7 @@ const mistakeLimit = 60
  * Identifies a question across quizzes: the same lesson question can appear in its lesson quiz and in the mixed review.
  * Reading questions add their block, since 받, 밭 and 밧 are all read "bat".
  */
-const questionKey = (question: Question) => [question.prompt, 'audio' in question ? question.audio ?? '' : '', question.correct,
+const questionKey = (question: Question): string => [question.prompt, 'audio' in question ? question.audio ?? '' : '', question.correct,
   ...('show' in question && question.show ? [question.show] : [])].join('|')
 
 const isStrings = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === 'string')
@@ -80,7 +90,7 @@ function isQuestion(value: unknown): value is Question {
   if (!value || typeof value !== 'object') return false
   const question = value as Record<string, unknown>
   return typeof question.prompt === 'string' && typeof question.correct === 'string' && typeof question.note === 'string'
-    && (isStrings(question.choices) || isStrings(question.accepted))
+    && (isStrings(question.choices) || isStrings(question.accepted)) && (question.tiles === undefined || isStrings(question.tiles))
 }
 
 function load(): Stored {
@@ -95,10 +105,18 @@ function load(): Stored {
       mistakes: Array.isArray(data.mistakes) ? data.mistakes.filter((entry) => typeof entry?.key === 'string' && typeof entry?.rightInARow === 'number' && isQuestion(entry?.question)) : [],
       goal: goalOptions.some(({ xp }) => xp === data.goal) ? data.goal : undefined,
       cleared: typeof data.cleared === 'number' && data.cleared >= 0 ? data.cleared : undefined,
+      reviews: loadReviews(data.reviews),
     }
   } catch {
     return emptyStore()
   }
+}
+
+function loadReviews(value: unknown) {
+  if (!value || typeof value !== 'object') return undefined
+  const valid = Object.entries(value as Record<string, Partial<ReviewRecord>>).filter(([, entry]) =>
+    Number.isInteger(entry?.step) && entry.step! >= 0 && entry.step! < reviewSteps.length && typeof entry?.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.due))
+  return Object.fromEntries(valid) as Record<string, ReviewRecord>
 }
 
 /** Throws if the browser refuses to save (for example, storage is full or blocked). */
@@ -116,6 +134,23 @@ function xpByDay(store: Stored) {
   store.lessons.forEach(({ at }) => add(at, 10))
   store.quizzes.forEach(({ at, score }) => add(at, score * 5))
   return totals
+}
+
+/* ---------- Spaced review ---------- */
+
+/** Days until a word comes back: a day after you learn it, then 3, 7, 14 and 30 days after each right answer. A wrong answer starts it again. */
+export const reviewSteps = [1, 3, 7, 14, 30]
+
+/** A local day string moved by whole days: addDays('2026-12-31', 1) is '2027-01-01'. */
+export const addDays = (day: string, days: number) => new Date(Date.parse(day) + days * dayLength).toISOString().slice(0, 10)
+
+/** Every word in spaced review with the day it's due: the words of finished lessons, apart from the Hangul letters. */
+function reviewSchedule(store: Stored) {
+  const finished = new Map(store.lessons.map(({ lessonId, at }) => [lessonId, dayOf(at)]))
+  return vocabulary().filter(({ lesson }) => finished.has(lesson.id)).map(({ lesson, word: [korean] }) => {
+    const record = store.reviews?.[korean]
+    return { korean, step: record?.step ?? 0, due: record?.due ?? addDays(finished.get(lesson.id)!, reviewSteps[0]) }
+  })
 }
 
 function summarize(store: Stored, today = new Date()): Progress {
@@ -144,7 +179,35 @@ function summarize(store: Stored, today = new Date()): Progress {
     best: bestScores(quizzes),
     clearedMistakes: store.cleared ?? 0,
     longestGoalStreak: getStreaks([...totals].filter(([, xp]) => xp >= goal).map(([day]) => day), today).longestStreak,
+    ...reviewSummary(store, localDay(today)),
   }
+}
+
+function reviewSummary(store: Stored, today: string) {
+  const schedule = reviewSchedule(store)
+  const later = schedule.filter(({ due }) => due > today).map(({ due }) => due).sort()
+  return { dueWords: schedule.length - later.length, reviewWords: schedule.length, nextReview: later[0] ?? null }
+}
+
+/** A spaced review round: up to `count` of the words due today, the longest-waiting first, in random order. */
+export function buildSpacedQuiz(count = 10, random = Math.random, today = new Date()): Question[] {
+  const day = localDay(today)
+  const due = reviewSchedule(load()).filter((entry) => entry.due <= day).sort((a, b) => a.due.localeCompare(b.due)).slice(0, count)
+  return shuffle(due, random).flatMap(({ korean }) => meaningQuestion(korean, random) ?? [])
+}
+
+/** Moves each reviewed word to its next step, or back to the first one if the answer was wrong. */
+function reschedule(store: Stored, questions: Question[], answers: string[], today: string) {
+  const schedule = new Map(reviewSchedule(store).map((entry) => [entry.korean, entry]))
+  const reviews = { ...store.reviews }
+  questions.forEach((question, index) => {
+    const korean = 'show' in question ? question.show : undefined
+    const entry = korean && schedule.get(korean)
+    if (!entry) return
+    const step = isCorrect(question, answers[index]) ? Math.min(entry.step + 1, reviewSteps.length - 1) : 0
+    reviews[entry.korean] = { step, due: addDays(today, reviewSteps[step]) }
+  })
+  store.reviews = reviews
 }
 
 function bestScores(quizzes: QuizRecord[]) {
@@ -178,12 +241,14 @@ export function saveLesson(lessonId: string): Progress {
 /**
  * Saves a finished quiz. Pass `questions` for quizzes generated on the fly, such as listening practice.
  * Speaking practice passes `trackMistakes: false`: a word you couldn't say doesn't belong in a typed review.
+ * Spaced review doesn't track mistakes either, since it brings a missed word back the next day itself.
  */
-export function saveQuiz(quizId: string, answers: string[], questions = getQuestions(quizId), { trackMistakes: track = true } = {}): Progress {
+export function saveQuiz(quizId: string, answers: string[], questions = getQuestions(quizId), { trackMistakes: track = quizId !== 'spaced' } = {}): Progress {
   if (!questions.length || answers.length !== questions.length) throw new Error('Incomplete quiz')
   const score = questions.filter((question, index) => isCorrect(question, answers[index])).length
   const store = load()
   store.quizzes.push({ quizId, score, total: questions.length, at: new Date().toISOString() })
+  if (quizId === 'spaced') reschedule(store, questions, answers, localDay(new Date()))
   if (track) {
     const { mistakes, cleared } = trackMistakes(store.mistakes, questions, answers)
     store.mistakes = mistakes

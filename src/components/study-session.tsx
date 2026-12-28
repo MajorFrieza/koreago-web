@@ -1,8 +1,9 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, CircleX, Image as ImageIcon, Lightbulb, Target, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { buildLetterQuiz, buildListeningQuiz, buildReadingQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson, type Question } from '@/lib/curriculum'
-import { buildMistakesQuiz, clearAfterText, getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
+import { buildLetterQuiz, buildListeningQuiz, buildReadingQuiz, buildSentenceQuiz, getQuestions, isCorrect, lessons, quizTitles, type Lesson, type OrderQuestion, type Question } from '@/lib/curriculum'
+import { buildMistakesQuiz, buildSpacedQuiz, clearAfterText, getEncouragement, getFeedback, saveLesson, saveQuiz, type Progress } from '@/lib/progress'
+import { playSound } from '@/lib/sounds'
 import { speakKorean, spokenForm, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 import { SyllableBuilder } from './syllable-builder'
 
@@ -80,8 +81,10 @@ export function LessonDialog({ lesson, completed, onClose, onRestoreFocus, onSav
   </Dialog.Root>
 }
 
-/** Builds a quiz's questions. Listening and mistakes rounds are drawn fresh each time; the others are fixed. */
+/** Builds a quiz's questions. Practice rounds, such as listening, are drawn fresh each time; lesson quizzes and the final test are fixed. */
 function buildQuiz(id: string) {
+  if (id === 'sentences') return buildSentenceQuiz()
+  if (id === 'spaced') return buildSpacedQuiz()
   if (id === 'listening') return buildListeningQuiz()
   if (id === 'letters') return buildLetterQuiz()
   if (id === 'mistakes') return buildMistakesQuiz()
@@ -94,12 +97,12 @@ type QuizProps = { id: string; attemptId: string; onExit: () => void; onSave: (n
 export function Quiz(props: QuizProps) {
   const [questions] = useState(() => buildQuiz(props.id))
   if (questions.length) return <QuizRound {...props} questions={questions} />
-  // Only the mistakes round can be empty, for example after clearing it in another tab.
+  // Only the mistakes and spaced review rounds can be empty, for example after finishing them in another tab.
   return <div className="quiz-shell">
     <button className="text-link quiz-back" onClick={props.onExit}><ArrowLeft size={17} aria-hidden="true" /> Back to practice</button>
     <section className="quiz-card quiz-result">
       <span className="badge-coin tone-mint"><CircleCheck size={29} aria-hidden="true" /></span>
-      <h1>Nothing to review</h1><p>You’ve cleared every mistake. Questions you miss in any quiz will show up here.</p>
+      <h1>Nothing to review</h1><p>{props.id === 'spaced' ? 'No words are due right now. Come back when they are.' : 'You’ve cleared every mistake. Questions you miss in any quiz will show up here.'}</p>
       <button className="button-primary" onClick={props.onExit}>Back to practice <ArrowRight size={17} aria-hidden="true" /></button>
     </section>
   </div>
@@ -113,6 +116,7 @@ function QuizRound({ id, questions, onExit, onSave }: QuizProps & { questions: Q
   const [answers, setAnswers] = useState<string[]>([])
   const [step, setStep] = useState(0)
   const [input, setInput] = useState('')
+  const [picked, setPicked] = useState<number[]>([])
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -147,11 +151,15 @@ function QuizRound({ id, questions, onExit, onSave }: QuizProps & { questions: Q
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!checked) {
-      if (input.trim()) setAnswers([...answers, input.trim()])
+      const given = input.trim()
+      if (!given) return
+      setAnswers([...answers, given])
+      playSound(isCorrect(question, given) ? 'right' : 'wrong')
       return
     }
     if (step < questions.length - 1) {
       setInput('')
+      setPicked([])
       setStep(step + 1)
       return
     }
@@ -190,7 +198,9 @@ function QuizRound({ id, questions, onExit, onSave }: QuizProps & { questions: Q
             ? <p className="audio-note"><VolumeX size={16} aria-hidden="true" />This question needs a Korean voice to play the sound. Try Chrome or Edge.</p>
             : <p className="audio-note"><VolumeX size={16} aria-hidden="true" />No Korean voice on this device, so here’s the word to read instead: <strong lang="ko">{audio}</strong></p>)}
       <form onSubmit={submit}>
-        {'choices' in question ? <fieldset className="quiz-choices" disabled={checked}>
+        {'tiles' in question ? <SentenceTiles question={question} picked={picked} checked={checked}
+          onPick={(next) => { setPicked(next); setInput(next.map((index) => question.tiles[index]).join(' ')) }} />
+        : 'choices' in question ? <fieldset className="quiz-choices" disabled={checked}>
           <legend className="sr-only">Choose an answer</legend>
           {question.choices.map((choice, index) => <label key={choice} lang={question.koreanChoices ? 'ko' : undefined} className={`quiz-choice${question.koreanChoices ? ' is-korean' : ''}${input === choice ? ' is-selected' : ''}${checked && choice === question.correct ? ' is-correct' : ''}${checked && input === choice && !correct ? ' is-incorrect' : ''}`}>
             <input type="radio" name="answer" className="sr-only" checked={input === choice} onChange={() => setInput(choice)} />
@@ -204,10 +214,27 @@ function QuizRound({ id, questions, onExit, onSave }: QuizProps & { questions: Q
               <Volume2 size={17} aria-hidden="true" />{playing ? 'Playing…' : `Listen to ${question.show}`}</button>}</div>
         </div>}</div>
         {error && <p className="form-error" role="alert">Your browser didn’t let KoreaGo save your score. Check that site storage isn’t blocked, then select “Save results” again.</p>}
-        <button className="button-primary" type="submit" disabled={!input.trim()}>
+        <button className="button-primary" type="submit" disabled={!input.trim() || (!checked && 'tiles' in question && picked.length < question.tiles.length)}>
           {!checked ? 'Check answer' : step === questions.length - 1 ? 'Save results' : 'Next question'} <ArrowRight size={17} aria-hidden="true" />
         </button>
       </form>
     </section>}
+  </div>
+}
+
+/** Sentence building: tap the word tiles in order to build the sentence, and tap a placed word to take it back. */
+function SentenceTiles({ question, picked, checked, onPick }: { question: OrderQuestion; picked: number[]; checked: boolean; onPick: (next: number[]) => void }) {
+  return <div className="sentence-builder">
+    <div className="sentence-line" role="group" aria-label="Your sentence">
+      {picked.length
+        ? picked.map((tile, position) => <button key={tile} type="button" lang="ko" className="sentence-tile is-placed" disabled={checked}
+          aria-label={`${question.tiles[tile]}, word ${position + 1}. Take it back`} onClick={() => onPick(picked.filter((other) => other !== tile))}>{question.tiles[tile]}</button>)
+        : <span className="sentence-hint">Tap the words below in order.</span>}
+    </div>
+    <div className="sentence-bank" role="group" aria-label="Words to use">
+      {question.tiles.map((word, tile) => <button key={tile} type="button" lang="ko" className="sentence-tile" disabled={checked || picked.includes(tile)}
+        onClick={() => onPick([...picked, tile])}>{word}</button>)}
+    </div>
+    {picked.length > 0 && !checked && <button type="button" className="text-link sentence-clear" onClick={() => onPick([])}>Start again</button>}
   </div>
 }

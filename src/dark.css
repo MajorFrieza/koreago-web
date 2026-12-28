@@ -2,7 +2,7 @@
 
 :root[data-theme='dark'] { color-scheme: dark; background: #141020; }
 
-:root[data-theme='dark'] :is(.classroom, .lesson-dialog, .status-page) {
+:root[data-theme='dark'] :is(.classroom, .lesson-dialog, .status-page, .celebration) {
   --ink: #ece8f6;
   --muted: #b5adc8;
   --faint: #9a92af;
@@ -45,6 +45,8 @@
 :root[data-theme='dark'] .practice-feature.is-mistakes { border-color: #45291f; background: #2d1d1a; }
 :root[data-theme='dark'] .practice-feature.is-reading { border-color: #243652; background: #18243a; }
 :root[data-theme='dark'] .practice-feature.is-speaking { border-color: #4a2440; background: #2b1828; }
+:root[data-theme='dark'] .practice-feature.is-spaced { border-color: #1f4544; background: #152a2b; }
+:root[data-theme='dark'] .practice-feature.is-sentences { border-color: #2c3360; background: #1b1f3a; }
 :root[data-theme='dark'] .lesson-overlay { background: #050309b3; }
 :root[data-theme='dark'] .lesson-dialog { box-shadow: 0 20px 65px #000a; }
 :root[data-theme='dark'] .tip-box { background: #261f38; }
@@ -60,6 +62,14 @@
 :root[data-theme='dark'] :is(.tone-butter, .block-final) { background: #3a301b; color: #e8c27a; }
 :root[data-theme='dark'] .tone-sky { background: #1d2c3d; color: #8dbbea; }
 :root[data-theme='dark'] .tone-rose { background: #3a1f33; color: #f0a2d2; }
+:root[data-theme='dark'] .tone-teal { background: #18393a; color: #7dd3cd; }
+:root[data-theme='dark'] .tone-indigo { background: #252b52; color: #a9b3f5; }
+
+/* Sentence building and the goal celebration */
+:root[data-theme='dark'] .sentence-line { border-color: #463a66; background: #1f1930; }
+:root[data-theme='dark'] .sentence-tile.is-placed { border-color: #5a4890; background: #2c2442; color: #d6c9fb; }
+:root[data-theme='dark'] .sentence-bank .sentence-tile:disabled { background: #231d33; color: transparent; }
+:root[data-theme='dark'] .celebration-toast { border-color: #4a3d22; box-shadow: 0 18px 50px #0009; }
 :root[data-theme='dark'] .badge-coin { outline-color: #0004; }
 :root[data-theme='dark'] .badge-coin.is-unearned { border-color: color-mix(in srgb, currentColor 25%, #1c1728); }
 :root[data-theme='dark'] .gallery-badge .count-pill.unlocked { border-color: #24402f; background: #1c3329; color: #7fd3ad; }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { buildSpeakingRound, type Question } from '@/lib/curriculum'
 import { getEncouragement, getFeedback, saveQuiz, type Progress } from '@/lib/progress'
 import { listenOnce, saidRight } from '@/lib/recognition'
+import { playSound } from '@/lib/sounds'
 import { speakKorean, stopSpeaking, useKoreanVoice } from '@/lib/speech'
 
 /** After this many tries at a word, the learner can move on. */
@@ -68,6 +69,7 @@ export function SpeakingPractice({ onExit, onSave }: { onExit: () => void; onSav
         }
         const right = saidRight(korean, heard)
         setTries((count) => count + 1)
+        playSound(right ? 'right' : 'wrong')
         setStatus({ kind: 'heard', heard: (right ? heard.find((guess) => saidRight(korean, [guess])) : heard[0]) ?? heard[0], right })
       },
     })

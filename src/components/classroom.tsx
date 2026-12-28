@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Award, BookA, BookOpen, CalendarCheck, Ear, Eraser, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Mic, Play, Repeat, RotateCcw, ScanText, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, BookA, BookOpen, Brain, CalendarCheck, Ear, Eraser, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Mic, Play, Puzzle, Repeat, RotateCcw, ScanText, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
 import { useState } from 'react'
-import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
-import { clearAfterText, goalOptions, resetProgress, setGoal, type Progress } from '@/lib/progress'
+import { finalTest, lessons, quizTitles, sentences, type Lesson } from '@/lib/curriculum'
+import { addDays, clearAfterText, goalOptions, localDay, resetProgress, reviewSteps, setGoal, type Progress } from '@/lib/progress'
 import { canRecognizeSpeech } from '@/lib/recognition'
 import { useKoreanVoice } from '@/lib/speech'
 import { SyllableBuilder } from './syllable-builder'
@@ -82,11 +82,22 @@ export function Dashboard({ progress, onOpen, onChange }: { progress: Progress; 
           </div>
           <Link to="/" search={{ view: 'badges' }} className="text-link">View all badges <ArrowRight size={16} aria-hidden="true" /></Link>
         </section>
-        <section className="side-callout"><span className="small-icon tone-violet"><Target size={19} aria-hidden="true" /></span><div><h2>Ready to practice?</h2><p>Try a quick quiz.</p></div><Link to="/" search={{ view: 'practice' }} aria-label="Go to practice" className="callout-link"><ArrowUpRight size={18} aria-hidden="true" /></Link></section>
+        <section className="side-callout"><span className="small-icon tone-violet"><Target size={19} aria-hidden="true" /></span><div><h2>Ready to practice?</h2><p>{progress.dueWords ? `${progress.dueWords} ${progress.dueWords === 1 ? 'word is' : 'words are'} due for review.` : 'Try a quick quiz.'}</p></div><Link to="/" search={{ view: 'practice' }} aria-label="Go to practice" className="callout-link"><ArrowUpRight size={18} aria-hidden="true" /></Link></section>
       </aside>
     </div>
   )
 }
+
+/** When the next spaced review is due, in words: "tomorrow", "on Friday" within a week, or "on Jan 14". */
+export function whenDue(day: string, today = new Date()) {
+  const todayDay = localDay(today)
+  if (day <= addDays(todayDay, 1)) return 'tomorrow'
+  const date = new Date(`${day}T00:00:00Z`)
+  if (day < addDays(todayDay, 7)) return `on ${date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}`
+  return `on ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`
+}
+
+const stepsText = `${reviewSteps.slice(1, -1).join(', ')} and ${reviewSteps.at(-1)}`
 
 const weekday = (day: string, style: 'narrow' | 'long') => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { weekday: style, timeZone: 'UTC' })
 
@@ -180,8 +191,20 @@ export function BadgeGallery({ progress, onReset }: { progress: Progress; onRese
 export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: (id: string) => void; onFlashcards: (lessonId: string) => void; progress: Progress }) {
   const { status: voiceStatus } = useKoreanVoice()
   const [speechInput] = useState(canRecognizeSpeech)
+  const { dueWords, reviewWords, nextReview } = progress
   return <div className="study-grid">
     <div className="study-main">
+      <section className="practice-feature is-spaced">
+        <span className="small-icon tone-teal"><Brain size={21} aria-hidden="true" /></span>
+        <h2>Spaced review</h2>
+        {dueWords ? <p>{dueWords} {dueWords === 1 ? 'word is' : 'words are'} due today. Words from your finished lessons come back after a day, then {stepsText} days, so they stick.</p>
+          : reviewWords ? <p>All caught up. Your next words come back {nextReview ? whenDue(nextReview) : 'soon'}.</p>
+            : <p>Finish a lesson and its words come back here the next day, then after {stepsText} days, so they stick.</p>}
+        <div className="final-meta">
+          <button className="button-primary" onClick={() => onStart('spaced')} disabled={!dueWords}>Review due words <ArrowRight size={17} aria-hidden="true" /></button>
+          {dueWords > 0 && <span className="count-pill">{dueWords} due</span>}
+        </div>
+      </section>
       <section className="practice-feature">
         <span className="small-icon tone-violet"><Target size={21} aria-hidden="true" /></span>
         <h2>Mixed review</h2><p>{lessons.length} questions, one from each lesson. A little bit of everything.</p>
@@ -219,6 +242,11 @@ export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: 
           <button className="button-primary" onClick={() => onStart('speaking')} disabled={!speechInput}>Start speaking <ArrowRight size={17} aria-hidden="true" /></button>
           {!speechInput && <span className="feature-note">Speaking practice needs a browser that recognizes speech, such as Chrome or Edge.</span>}
         </div>
+      </section>
+      <section className="practice-feature is-sentences">
+        <span className="small-icon tone-indigo"><Puzzle size={21} aria-hidden="true" /></span>
+        <h2>Sentence building</h2><p>Put scrambled words in order to make a sentence, such as <span lang="ko">저는 밥을 먹어요</span> (I eat rice). Eight sentences a round, from {sentences.length} that use the lessons’ words.</p>
+        <button className="button-primary" onClick={() => onStart('sentences')}>Build sentences <ArrowRight size={17} aria-hidden="true" /></button>
       </section>
       <section className="practice-feature is-final">
         <span className="small-icon tone-butter"><GraduationCap size={21} aria-hidden="true" /></span>

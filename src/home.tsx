@@ -1,11 +1,12 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { BookOpen, Compass, GraduationCap, Medal, Sparkles, Target } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Dashboard, BadgeGallery, PracticeLibrary } from '@/components/classroom'
 import { Flashcards } from '@/components/flashcards'
 import { LessonDialog, Quiz } from '@/components/study-session'
 import { HeaderActions } from '@/components/header-actions'
 import { SpeakingPractice } from '@/components/speaking'
+import { GoalCelebration } from '@/components/celebration'
 import { lessons, type Lesson } from '@/lib/curriculum'
 import { readProgress, storageKey, type Progress } from '@/lib/progress'
 
@@ -39,6 +40,8 @@ export function Home() {
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [quiz, setQuiz] = useState<{ id: string; attemptId: string } | null>(null)
   const [deck, setDeck] = useState<Lesson | null>(null)
+  const [celebration, setCelebration] = useState<{ xp: number; key: number } | null>(null)
+  const closeCelebration = useCallback(() => setCelebration(null), [])
   const lessonTrigger = useRef<HTMLElement | null>(null)
 
   // Keep progress in sync when KoreaGo is open in more than one tab.
@@ -49,6 +52,8 @@ export function Home() {
   }, [])
 
   function updateProgress(next: Progress) {
+    // Celebrate the moment today's XP reaches the goal (not when the goal is lowered below it).
+    if (next.todayXp > progress.todayXp && progress.todayXp < progress.goal && next.todayXp >= next.goal) setCelebration({ xp: next.todayXp, key: Date.now() })
     setProgress(next)
   }
 
@@ -134,6 +139,7 @@ export function Home() {
       </div>
       {lesson && <LessonDialog key={lesson.id} lesson={lesson} completed={progress.completed.includes(lesson.id)}
         onClose={() => setLesson(null)} onRestoreFocus={() => lessonTrigger.current?.focus()} onSave={updateProgress} onPractice={() => startQuiz(lesson.id)} />}
+      {celebration && <GoalCelebration key={celebration.key} xp={celebration.xp} onClose={closeCelebration} />}
     </div>
   )
 }
