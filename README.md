@@ -8,9 +8,9 @@ KoreaGo is the browser redesign of our Java desktop app, [Language-Learning-app]
 
 **[Open the live site](https://majorfrieza.github.io/koreago-web/)**. No sign-up is needed: progress saves in your browser.
 
-![A tour of the app: the classroom dashboard, building 하, 한, 안, 온 and 옷 in the syllable builder, final consonants included, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, a round of review your mistakes, reading two Hangul blocks, saying two words in speaking practice, flipping Food & dining flashcards, the badges page, back to the updated dashboard, where the daily goal ring has turned gold, and a switch to dark mode](docs/demo.webp)
+![A tour of the app: the classroom dashboard, building 하, 한, 안, 온 and 옷 in the syllable builder, final consonants included, opening the Colors lesson, playing two words aloud, scrolling to the illustrated lesson card, marking it complete, which reaches the daily goal with confetti, answering the lesson quiz, two listening practice questions, two Hangul sounds questions, a round of review your mistakes, two spaced review words, building the sentence 엄마는 집에 있어요 from word tiles, reading two Hangul blocks, saying two words in speaking practice, flipping Food & dining flashcards, the badges page, back to the updated dashboard, where the daily goal ring has turned gold, and a switch to dark mode](docs/demo.webp)
 
-<sub>Recorded at 1920 × 1080. [Download the MP4](docs/demo.mp4).</sub>
+<sub>Recorded at 1920 × 1080, 2 min 17 s. [Download the MP4](docs/demo.mp4).</sub>
 
 **Contents:** [Screenshots](#screenshots) · [Features](#features) · [Technology stack](#technology-stack) · [Local setup](#local-setup) · [Project layout](#project-layout) · [Technical decisions](#technical-decisions) · [Credits](#credits)
 
@@ -20,11 +20,11 @@ Taken from the live site with some sample progress. Select an image to see it at
 
 **On a phone.** The sidebar becomes tabs at the top, and every screen fits a small display.
 
-![Six phone screenshots: the classroom dashboard, a lesson's key words with listen buttons, the practice page, a flipped flashcard, a speaking practice word said right, and the dashboard in dark mode](docs/screenshots/phones.webp)
+![Six phone screenshots: the classroom dashboard, a lesson's key words with listen buttons, the practice page, a sentence built from word tiles, a speaking practice word said right, and the dashboard in dark mode](docs/screenshots/phones.webp)
 
 **Classroom.** The next lesson, the learning path, your progress, streak and XP, your daily goal, and your badges.
 
-![Classroom dashboard with the next lesson, Food & dining, a learning path of 12 lessons with six completed, a 50% progress ring, a 6-day streak, 125 XP, and a daily goal of 20 XP with 10 earned today and three goal days this week](docs/screenshots/learn.webp)
+![Classroom dashboard with the next lesson, Food & dining, a learning path of 15 lessons with six completed, a 40% progress ring, a 6-day streak, 125 XP, and a daily goal of 20 XP with 10 earned today and three goal days this week](docs/screenshots/learn.webp)
 
 **Syllable builder.** Pick a consonant, a vowel and an optional final consonant and see them join into one block, with where each letter sits, the romanization and the sound.
 
@@ -33,18 +33,24 @@ Taken from the live site with some sample progress. Select an image to see it at
 | ![Food & dining lesson dialog with a tip about 주세요 and a list of key words, each with a listen button, romanization and meaning](docs/screenshots/lesson.webp) | ![The same lesson scrolled down to its illustrated lesson card of Korean foods and restaurant phrases](docs/screenshots/lesson-card.webp) |
 | :-- | :-- |
 | **Lesson.** A tip, then the key words with romanization, meaning and a 🔊 button. | **Lesson card.** The illustrated card from the desktop app, which opens at full size. |
-| ![Practice page with a mixed review, review your mistakes with 3 questions to review, listening practice and recent quiz scores](docs/screenshots/practice.webp) | ![Flashcard for 김치, flipped to show gimchi and Kimchi, with Previous, listen and Next buttons](docs/screenshots/flashcard.webp) |
-| **Practice.** A mixed review, your mistakes to review, listening, reading and speaking practice, the final test, flashcards, and a quiz for each lesson. | **Flashcards.** Tap to flip, listen, shuffle, or use the arrow keys. |
-| ![Listening question with a Play again button and Family chosen correctly: “가족 (gajok) means Family”](docs/screenshots/listening.webp) | ![Hangul sounds question “Which letter did you hear?” with ㄴ, ㅎ and ㅅ as choices, ㄴ answered correctly: “ㄴ makes the n sound. You heard 나”](docs/screenshots/letters.webp) |
+| ![Practice page with spaced review showing 29 words due today, a mixed review of 15 questions, review your mistakes, and recent quiz scores](docs/screenshots/practice.webp) | ![Flashcard for 김치, flipped to show gimchi and Kimchi, with Previous, listen and Next buttons](docs/screenshots/flashcard.webp) |
+| **Practice.** Spaced review, a mixed review, your mistakes to review, listening, reading and speaking practice, sentence building, the final test, flashcards, and a quiz for each lesson. | **Flashcards.** Tap to flip, listen, shuffle, or use the arrow keys. |
+| ![Listening question with a Play again button and “To be fun / interesting” chosen correctly over “To be difficult” and “To be good”](docs/screenshots/listening.webp) | ![Hangul sounds question “Which letter did you hear?” with ㄱ, ㄴ and ㅋ as choices, ㄱ answered correctly](docs/screenshots/letters.webp) |
 | **Listening practice.** Hear a word, then pick what it means. | **Hangul sounds.** Hear a letter’s sound, then pick the letter. |
-| ![Reading practice question “How do you read this block?” showing 너, answered neo: “That’s right! 너 is ㄴ + ㅓ, read neo”, with a Listen to 너 button](docs/screenshots/reading.webp) | ![Speaking practice: “Say this word” 뭐, mwo, What, with a Hear it first button and “That’s right! We heard 뭐”, and a note that KoreaGo doesn’t record any audio](docs/screenshots/speaking.webp) |
+| ![Reading practice question “How do you read this block?” showing 늗, answered neut: “That’s right! 늗 is ㄴ + ㅡ + ㄷ, read neut”, with a note that ㄷ at the end says t](docs/screenshots/reading.webp) | ![Speaking practice: “Say this word” 역, yeok, Station, with a Hear it first button and “That’s right! We heard 역”, and a note that KoreaGo doesn’t record any audio](docs/screenshots/speaking.webp) |
 | **Reading practice.** Read a new block, then see the letters it's made of. | **Speaking practice.** Say the word and the browser checks what it heard. |
+| ![Spaced review question “What does this word mean?” showing 곧, answered correctly with Soon, with a Listen to 곧 button](docs/screenshots/spaced.webp) | ![Sentence building: “Excuse me, where is the restroom?” built from the tiles 실례지만, 화장실이 and 어디예요?, with “That’s right!” and an explanation of each word](docs/screenshots/sentence.webp) |
+| **Spaced review.** Words you've learned come back after 1, 3, 7, 14 and 30 days. | **Sentence building.** Tap the word tiles in order, then see what each word does. |
 | ![Final test question “What sound does ㅏ make?” answered correctly, with feedback](docs/screenshots/quiz.webp) | ![Final test result: 19 of 20 correct, “Outstanding! So close to perfect!”, Gold star 95% and 95 XP earned](docs/screenshots/result.webp) |
 | **Quiz.** Instant feedback with a short explanation after each answer. | **Results.** A score, feedback and a Gold, Silver or Bronze star. |
 | ![Mistakes review question “What comes just before 열?” answered correctly with 아홉, question 1 of 3](docs/screenshots/mistakes.webp) | ![Badges page with twelve badges, from First Steps to Goal Getter, five earned and seven not yet earned](docs/screenshots/badges.webp) |
 | **Review your mistakes.** Missed questions come back until you get them right twice in a row. | **Badges.** Twelve milestones, and an option to reset your progress. |
 | ![The classroom dashboard in dark mode, with the moon theme button in the header and a gold daily goal ring](docs/screenshots/dark-learn.webp) | ![The Food & dining lesson dialog in dark mode](docs/screenshots/dark-lesson.webp) |
 | **Dark mode.** Follows your device, or pick light or dark from the header. | **Dark lessons.** Every screen has a dark version. |
+
+**Daily goal reached.** The moment you pass your goal, confetti falls, a chime plays and a message pops up. Here it's the final test that did it.
+
+![The final test result, 19 of 20 correct, with confetti falling and a “Daily goal reached! 105 XP today” message at the bottom](docs/screenshots/celebration.webp)
 
 ## Features
 
