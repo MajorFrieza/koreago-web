@@ -1,5 +1,5 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { BookOpen, Compass, GraduationCap, Medal, Sparkles, Target } from 'lucide-react'
+import { BookOpen, Medal, Sparkles, Target } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Dashboard, BadgeGallery, PracticeLibrary } from '@/components/classroom'
 import { Flashcards } from '@/components/flashcards'
@@ -19,19 +19,6 @@ const sections = [
   { view: 'practice', label: 'Practice', Icon: Target },
   { view: 'badges', label: 'Badges', Icon: Medal },
 ] as const
-
-function KoreanFlag() {
-  return (
-    <svg viewBox="0 0 32 32" className="korean-flag" aria-hidden="true">
-      <circle cx="16" cy="16" r="15.5" fill="white" stroke="#ebe7f3" />
-      <g transform="rotate(30 16 16)">
-        <circle cx="16" cy="16" r="6.3" fill="#465daf" />
-        <path d="M9.7 16a6.3 6.3 0 0 1 12.6 0 3.15 3.15 0 0 1-6.3 0 3.15 3.15 0 0 0-6.3 0Z" fill="#eb6677" />
-      </g>
-      <path d="m7 9 3-3m-2 4 3-3m11 1 3 3m-2-4 3 3M7 22l3 3m-2-4 3 3m11-1 3-3m-2 4 3-3" stroke="#302842" strokeWidth=".9" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 export function Home() {
   const { view = 'learn' } = route.useSearch()
@@ -92,7 +79,6 @@ export function Home() {
           <span>Korea<span className="brand-end">Go</span><span className="brand-period">.</span></span>
         </Link>
         <div className="navigation">
-          <div className="rail-label">WORKSPACE</div>
           <nav aria-label="Classroom">
             {sections.map(({ view: key, label, Icon }) => (
               <Link key={key} to="/" search={key === 'learn' ? {} : { view: key }} onClick={resetSession}
@@ -108,19 +94,14 @@ export function Home() {
             <p lang="ko">조금씩, 매일.</p>
             <span>A little, every day.</span>
           </div>
-          <span className="rail-caption">MADE FOR CURIOUS LEARNERS</span>
         </div>
+        {/* Sound, theme and Install app: beside the logo on phones, at the foot of the sidebar on larger screens. */}
+        <div className="rail-actions"><HeaderActions /></div>
       </aside>
       <div className="workspace">
-        <header className="masthead">
-          <div className="masthead-inner">
-            <div className="breadcrumb"><Compass size={17} aria-hidden="true" /> <span>My classroom</span><span className="crumb-divider">/</span><strong>{sections.find((item) => item.view === view)?.label}</strong></div>
-            <div className="masthead-end"><HeaderActions /><div className="course-label"><KoreanFlag /><span>Korean</span></div></div>
-          </div>
-        </header>
         <main id="classroom-content" className="work-area" tabIndex={-1}>
           {view === 'learn' && <>
-            <Intro label="KOREAN FOUNDATIONS" title="Your Korean journey." body="From your first Hangul letter to your first conversation." />
+            <Intro title="Your Korean journey." body="From your first Hangul letter to your first conversation." />
             <Dashboard progress={progress} onOpen={openLesson} onChange={updateProgress} />
           </>}
           {view === 'practice' && (quiz ? (quiz.id === 'speaking'
@@ -128,11 +109,11 @@ export function Home() {
               : <Quiz key={quiz.attemptId} {...quiz} onExit={() => setQuiz(null)} onSave={updateProgress} />)
             : deck ? <Flashcards key={deck.id} lesson={deck} onExit={() => setDeck(null)} onPractice={() => startQuiz(deck.id)} />
             : <>
-              <Intro label="KOREAN PRACTICE" title="Make it stick." body="Revisit a lesson, flip through flashcards, or train your ear." />
+              <Intro title="Make it stick." body="Review, listen, read, speak and build sentences." />
               <PracticeLibrary onStart={startQuiz} onFlashcards={startFlashcards} progress={progress} />
             </>)}
           {view === 'badges' && <>
-            <Intro label="YOUR MILESTONES" title="Little wins, big steps." body="Collect badges as you learn, practice, and keep showing up." />
+            <Intro title="Little wins, big steps." body="Collect badges as you learn, practice and keep showing up." />
             <BadgeGallery progress={progress} onReset={updateProgress} />
           </>}
         </main>
@@ -144,9 +125,8 @@ export function Home() {
   )
 }
 
-function Intro({ label, title, body }: { label: string; title: string; body: string }) {
+function Intro({ title, body }: { title: string; body: string }) {
   return <div className="page-intro">
-    <div className="eyebrow"><GraduationCap size={16} strokeWidth={1.9} aria-hidden="true" />{label}</div>
     <h1>{title}</h1>
     <p>{body}</p>
   </div>

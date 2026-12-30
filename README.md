@@ -46,7 +46,7 @@ Taken from the live site with some sample progress. Select an image to see it at
 | ![Mistakes review question “What comes just before 열?” answered correctly with 아홉, question 1 of 3](docs/screenshots/mistakes.webp) | ![Badges page with twelve badges, from First Steps to Goal Getter, five earned and seven not yet earned](docs/screenshots/badges.webp) |
 | **Review your mistakes.** Missed questions come back until you get them right twice in a row. | **Badges.** Twelve milestones, and an option to reset your progress. |
 | ![The classroom dashboard in dark mode, with the moon theme button in the header and a gold daily goal ring](docs/screenshots/dark-learn.webp) | ![The Food & dining lesson dialog in dark mode](docs/screenshots/dark-lesson.webp) |
-| **Dark mode.** Follows your device, or pick light or dark from the header. | **Dark lessons.** Every screen has a dark version. |
+| **Dark mode.** Follows your device, or pick light or dark with the theme button. | **Dark lessons.** Every screen has a dark version. |
 
 **Daily goal reached.** The moment you pass your goal, confetti falls, a chime plays and a message pops up. Here it's the final test that did it.
 
@@ -70,11 +70,12 @@ Taken from the live site with some sample progress. Select an image to see it at
 - **Flashcards:** flip through any lesson's words, with Korean on the front and the reading and meaning on the back. Each card can be read aloud, the deck can be shuffled, and the arrow keys move between cards.
 - **Final test:** 20 questions across every lesson, from the original desktop app. Results show "Outstanding!" to "Don't give up!" feedback and a Gold, Silver or Bronze star.
 - **Daily goal:** pick Casual (10 XP), Regular (20 XP) or Serious (40 XP) a day. A ring on the Learn page fills as you earn XP today and turns gold when you reach the goal, and a row of seven dots shows which days of the past week you hit it. Days roll over at your local midnight, for the goal and the streak alike.
-- **Sound effects and a celebration:** a short chime for a right answer and a softer tone for a wrong one. When you reach your daily goal, confetti falls and a message pops up. Turn sounds off with the bell in the header; with reduced motion on, the confetti is skipped.
+- **Sound effects and a celebration:** a short chime for a right answer and a softer tone for a wrong one. When you reach your daily goal, confetti falls and a message pops up. Turn sounds off with the bell button; with reduced motion on, the confetti is skipped.
 - **Progress and motivation:** lessons completed, XP, a daily streak, recent scores and twelve badges, from a Gold Star for 80% or more on the final test to Clear Voice for a perfect speaking round and Goal Getter for seven goal days in a row.
 - **No account needed:** progress saves in the browser and stays in sync across open tabs. Learners can reset it from the Badges page.
 - **Install as an app:** in Chrome, Edge or Android, an Install app button adds KoreaGo to the home screen or desktop. After one visit it also works offline.
-- **Dark mode:** the button in the header switches between your device's setting, light and dark.
+- **Dark mode:** the theme button switches between your device's setting, light and dark.
+- **Quick controls:** the bell, theme and Install app buttons sit beside the logo on a phone and at the foot of the sidebar on a computer.
 - **Works everywhere:** a responsive layout for phones, tablets and desktops, keyboard navigation and screen reader labels.
 
 ## Technology stack
@@ -124,7 +125,7 @@ src/
   base.css              Browser reset styles
   classroom.css         App styles
   dark.css              Dark mode
-  components/           Dashboard, lesson dialog, quiz, sentence tiles, flashcards, syllable builder, speaking practice, goal celebration, header, error pages
+  components/           Dashboard, lesson dialog, quiz, sentence tiles, flashcards, syllable builder, speaking practice, goal celebration, quick controls, error pages
   lib/curriculum.ts     Lessons, words, quiz questions, sentences and the final test
   lib/progress.ts       Saved progress, mistakes, spaced review, streaks, XP and score feedback
   lib/hangul.ts         Hangul letters: their sounds and building syllable blocks

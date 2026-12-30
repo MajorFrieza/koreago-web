@@ -71,12 +71,12 @@ describe('spaced review', () => {
   it('waits until a lesson is finished, then shows when words are due', async () => {
     const onStart = vi.fn()
     const { rerender } = render(<PracticeLibrary onStart={onStart} onFlashcards={() => {}} progress={readProgress()} />)
-    expect(screen.getByText(/Finish a lesson and its words come back here the next day/)).toBeInTheDocument()
+    expect(screen.getByText(/Finish a lesson and its words come back here to review/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Review due words/ })).toBeDisabled()
 
     saveLesson('colors')
     rerender(<PracticeLibrary onStart={onStart} onFlashcards={() => {}} progress={readProgress()} />)
-    expect(screen.getByText(/All caught up. Your next words come back tomorrow/)).toBeInTheDocument()
+    expect(screen.getByText(/All caught up. More words come back tomorrow/)).toBeInTheDocument()
 
     const tomorrow = new Date(Date.now() + 86_400_000)
     rerender(<PracticeLibrary onStart={onStart} onFlashcards={() => {}} progress={readProgress(tomorrow)} />)

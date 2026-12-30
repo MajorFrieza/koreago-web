@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Award, BookA, BookOpen, Brain, CalendarCheck, Ear, Eraser, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Mic, Play, Puzzle, Repeat, RotateCcw, ScanText, Sparkles, Star, Target, Trophy, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, BookA, BookOpen, Brain, CalendarCheck, Ear, Eraser, Check, ChevronRight, CircleCheck, Clock3, Flame, GraduationCap, Headphones, Layers, LockKeyhole, Mic, Play, Puzzle, Repeat, RotateCcw, ScanText, Star, Target, Trophy, Zap } from 'lucide-react'
 import { useState } from 'react'
-import { finalTest, lessons, quizTitles, sentences, type Lesson } from '@/lib/curriculum'
-import { addDays, clearAfterText, goalOptions, localDay, resetProgress, reviewSteps, setGoal, type Progress } from '@/lib/progress'
+import { finalTest, lessons, quizTitles, type Lesson } from '@/lib/curriculum'
+import { addDays, clearAfterText, goalOptions, localDay, resetProgress, setGoal, type Progress } from '@/lib/progress'
 import { canRecognizeSpeech } from '@/lib/recognition'
 import { useKoreanVoice } from '@/lib/speech'
 import { SyllableBuilder } from './syllable-builder'
@@ -41,8 +41,7 @@ export function Dashboard({ progress, onOpen, onChange }: { progress: Progress; 
               sizes="(max-width: 600px) 280px, 500px" width={1152} height={864} alt="" fetchPriority="high" />
           </div>
           <div className="hero-copy">
-            <span className="hero-tag"><Sparkles size={13} aria-hidden="true" />{next ? 'UP NEXT' : 'PATH COMPLETE'}</span>
-            <p className="hero-index">LESSON {String(nextNumber).padStart(2, '0')}</p>
+            <p className="hero-index">{next ? `UP NEXT · LESSON ${String(nextNumber).padStart(2, '0')}` : 'PATH COMPLETE'}</p>
             <h2>{activeLesson.title}</h2>
             <p className="hero-summary">{next ? activeLesson.summary : 'All lessons done. Ready for the final test?'}</p>
             <button className="button-primary" onClick={() => onOpen(activeLesson)}><Play size={15} fill="currentColor" aria-hidden="true" />{next ? 'Start lesson' : 'Review lesson'}<ArrowRight className="button-tail" size={17} aria-hidden="true" /></button>
@@ -96,8 +95,6 @@ export function whenDue(day: string, today = new Date()) {
   if (day < addDays(todayDay, 7)) return `on ${date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}`
   return `on ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`
 }
-
-const stepsText = `${reviewSteps.slice(1, -1).join(', ')} and ${reviewSteps.at(-1)}`
 
 const weekday = (day: string, style: 'narrow' | 'long') => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { weekday: style, timeZone: 'UTC' })
 
@@ -197,25 +194,22 @@ export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: 
       <section className="practice-feature is-spaced">
         <span className="small-icon tone-teal"><Brain size={21} aria-hidden="true" /></span>
         <h2>Spaced review</h2>
-        {dueWords ? <p>{dueWords} {dueWords === 1 ? 'word is' : 'words are'} due today. Words from your finished lessons come back after a day, then {stepsText} days, so they stick.</p>
-          : reviewWords ? <p>All caught up. Your next words come back {nextReview ? whenDue(nextReview) : 'soon'}.</p>
-            : <p>Finish a lesson and its words come back here the next day, then after {stepsText} days, so they stick.</p>}
-        <div className="final-meta">
-          <button className="button-primary" onClick={() => onStart('spaced')} disabled={!dueWords}>Review due words <ArrowRight size={17} aria-hidden="true" /></button>
-          {dueWords > 0 && <span className="count-pill">{dueWords} due</span>}
-        </div>
+        {dueWords ? <p>{dueWords} {dueWords === 1 ? 'word is' : 'words are'} due today.</p>
+          : reviewWords ? <p>All caught up. More words come back {nextReview ? whenDue(nextReview) : 'soon'}.</p>
+            : <p>Finish a lesson and its words come back here to review.</p>}
+        <button className="button-primary" onClick={() => onStart('spaced')} disabled={!dueWords}>Review due words <ArrowRight size={17} aria-hidden="true" /></button>
       </section>
       <section className="practice-feature">
         <span className="small-icon tone-violet"><Target size={21} aria-hidden="true" /></span>
-        <h2>Mixed review</h2><p>{lessons.length} questions, one from each lesson. A little bit of everything.</p>
+        <h2>Mixed review</h2><p>One question from each of the {lessons.length} lessons.</p>
         <button className="button-primary" onClick={() => onStart('review')}>Start review <ArrowRight size={17} aria-hidden="true" /></button>
       </section>
       <section className="practice-feature is-mistakes">
         <span className="small-icon tone-coral"><Repeat size={21} aria-hidden="true" /></span>
         <h2>Review your mistakes</h2>
         {progress.mistakes
-          ? <p>Questions you missed in any quiz wait here. Answer one right {clearAfterText} in a row to clear it.</p>
-          : <p>Nothing to review yet. Questions you miss in any quiz will show up here, so you can try them again.</p>}
+          ? <p>Get each one right {clearAfterText} in a row to clear it.</p>
+          : <p>Questions you miss in any quiz show up here.</p>}
         <div className="final-meta">
           <button className="button-primary" onClick={() => onStart('mistakes')} disabled={!progress.mistakes}>Review mistakes <ArrowRight size={17} aria-hidden="true" /></button>
           {progress.mistakes > 0 && <span className="count-pill">{progress.mistakes} to review</span>}
@@ -223,34 +217,34 @@ export function PracticeLibrary({ onStart, onFlashcards, progress }: { onStart: 
       </section>
       <section className="practice-feature is-listening">
         <span className="small-icon tone-mint"><Headphones size={21} aria-hidden="true" /></span>
-        <h2>Listening practice</h2><p>Hear ten words from across the lessons and pick what each one means, or train your ear on Hangul: hear a letter’s sound and pick the letter.</p>
+        <h2>Listening practice</h2><p>Hear a word and pick its meaning, or hear a letter and pick it.</p>
         <div className="final-meta">
           <button className="button-primary" onClick={() => onStart('listening')} disabled={voiceStatus === 'loading'}>Listen to words <ArrowRight size={17} aria-hidden="true" /></button>
           <button className="button-secondary" onClick={() => onStart('letters')} disabled={voiceStatus !== 'ready'}><span lang="ko">ㄱ ㅏ</span> Hangul sounds <ArrowRight size={17} aria-hidden="true" /></button>
-          {voiceStatus === 'unavailable' && <span className="feature-note">No Korean voice on this device: words will be shown instead, and Hangul sounds needs a voice to play.</span>}
+          {voiceStatus === 'unavailable' && <span className="feature-note">No Korean voice here: words are shown instead, and Hangul sounds can’t play.</span>}
         </div>
       </section>
       <section className="practice-feature is-reading">
         <span className="small-icon tone-sky"><ScanText size={21} aria-hidden="true" /></span>
-        <h2>Reading practice</h2><p>See a Hangul block you’ve never met, such as <span lang="ko">밥</span> or <span lang="ko">며</span>, and type how to read it. Ten new blocks every time, built from the letters in the Hangul lessons.</p>
+        <h2>Reading practice</h2><p>Type how new Hangul blocks, such as <span lang="ko">밥</span> or <span lang="ko">며</span>, are read.</p>
         <button className="button-primary" onClick={() => onStart('reading')}>Start reading <ArrowRight size={17} aria-hidden="true" /></button>
       </section>
       <section className="practice-feature is-speaking">
         <span className="small-icon tone-rose"><Mic size={21} aria-hidden="true" /></span>
-        <h2>Speaking practice</h2><p>Say five words aloud and your browser checks them. Hear each word first if you like, and try up to three times.</p>
+        <h2>Speaking practice</h2><p>Say five words aloud and your browser checks them.</p>
         <div className="final-meta">
           <button className="button-primary" onClick={() => onStart('speaking')} disabled={!speechInput}>Start speaking <ArrowRight size={17} aria-hidden="true" /></button>
-          {!speechInput && <span className="feature-note">Speaking practice needs a browser that recognizes speech, such as Chrome or Edge.</span>}
+          {!speechInput && <span className="feature-note">Needs a browser that recognizes speech, such as Chrome or Edge.</span>}
         </div>
       </section>
       <section className="practice-feature is-sentences">
         <span className="small-icon tone-indigo"><Puzzle size={21} aria-hidden="true" /></span>
-        <h2>Sentence building</h2><p>Put scrambled words in order to make a sentence, such as <span lang="ko">저는 밥을 먹어요</span> (I eat rice). Eight sentences a round, from {sentences.length} that use the lessons’ words.</p>
+        <h2>Sentence building</h2><p>Put scrambled words in order to make a sentence, such as <span lang="ko">저는 밥을 먹어요</span> (I eat rice). </p>
         <button className="button-primary" onClick={() => onStart('sentences')}>Build sentences <ArrowRight size={17} aria-hidden="true" /></button>
       </section>
       <section className="practice-feature is-final">
         <span className="small-icon tone-butter"><GraduationCap size={21} aria-hidden="true" /></span>
-        <h2>Final test</h2><p>{finalTest.length} questions across every lesson: multiple choice, true or false, and typed answers. Score 80% or more for a gold star.</p>
+        <h2>Final test</h2><p>{finalTest.length} questions across every lesson. Score 80% or more for a gold star.</p>
         <div className="final-meta">
           <button className="button-primary" onClick={() => onStart('final')}>Take the test <ArrowRight size={17} aria-hidden="true" /></button>
           {progress.bestFinalPercent > 0 && <span className="count-pill"><Trophy size={14} aria-hidden="true" />Best score: {progress.bestFinalPercent}%</span>}

@@ -18,12 +18,10 @@
 :root[data-theme='dark'] .nav-item:hover { background: #261f36; }
 :root[data-theme='dark'] .nav-item.is-current { background: #2e2545; }
 :root[data-theme='dark'] .rail-note { border-color: #342c47; background: #221b31; }
-:root[data-theme='dark'] .crumb-divider { color: #6f6684; }
 :root[data-theme='dark'] .lesson-hero { border-color: #3a2f55; background: #241c38; }
 /* The illustration has a light sky: dim it and fade it in further, so it sits in the dark card. */
 :root[data-theme='dark'] .hero-art { mask-image: linear-gradient(90deg, transparent, #000 60%); }
 :root[data-theme='dark'] .hero-art img { filter: brightness(.62) saturate(1.05); }
-:root[data-theme='dark'] .hero-tag { border-color: #3d3258; background: #2a2140; }
 :root[data-theme='dark'] .hero-index { color: #b9a6f0; }
 :root[data-theme='dark'] .hero-summary { color: #c2b8d6; }
 :root[data-theme='dark'] .button-primary { box-shadow: none; }
